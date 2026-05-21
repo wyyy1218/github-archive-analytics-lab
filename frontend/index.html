@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Archive 数据分析大屏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0d1117; color: #c9d1d9; }
+        .nav-active { color: #58a6ff; border-bottom: 2px solid #58a6ff; }
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 10px; }
+        .timeline-line::before { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: #30363d; }
+        .table-nav-item.active {
+            background-color: #1f6feb20;
+            border-color: #1f6feb50;
+            color: #58a6ff;
+            font-weight: bold;
+        }
+
+        .view-section.active {
+            display: block; 
+        }
+
+        /* 自定义窄滚动条，适合数据表 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #484f58;
+        }
+
+        /* 确保表格文字不换行，保持整齐 */
+        #raw-table-body td, #raw-table-head th {
+            white-space: nowrap;
+            padding: 10px 16px;
+        }
+
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <nav class="sticky top-0 z-40 bg-[#161b22]/80 backdrop-blur-md border-b border-[#30363d]">
+        <div class="container mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center font-bold text-white">G</div>
+                <span class="font-bold text-lg">GitHub <span class="text-blue-500">Archive</span> 分析大屏</span>
+            </div>
+            <div class="flex gap-8">
+                <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item h-16 px-2 text-sm font-medium transition-all nav-active">📊 概览看板</button>
+                <button onclick="switchView('rank')" id="nav-rank" class="nav-item h-16 px-2 text-sm font-medium text-gray-400 transition-all">🏆 星标排行</button>
+                <button onclick="switchView('my-repos')" id="nav-my-repos" class="nav-item h-16 px-2 text-sm font-medium text-gray-400 transition-all hidden">📦 我的仓库</button>
+                <button onclick="switchView('my-orgs')" id="nav-my-orgs" class="nav-item h-16 px-2 text-sm font-medium text-gray-400 transition-all hidden">🏢 我的组织</button>
+                <button onclick="switchView('admin-panel')" id="nav-admin-panel" class="nav-item h-16 px-2 text-sm font-medium text-gray-400 transition-all hidden">⚙️ 管理员面板</button>
+                <button onclick="switchView('table-details')" id="nav-table-details" class="nav-item h-16 px-2 text-sm font-medium text-gray-400 transition-all">🗂️ 数据详情</button>
+            </div>
+            <div class="flex items-center gap-4 border-l border-[#30363d] pl-8 mr-4">
+                <div id="user-logged-in" class="hidden flex items-center gap-3">
+                    <div class="flex flex-col items-end">
+                        <span id="current-username" class="text-sm font-bold text-white">Admin</span>
+                        <button onclick="logout()" class="text-[10px] text-red-400 hover:underline">退出登录</button>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-xs">U</div>
+                </div>
+                <div id="user-guest" class="flex gap-3">
+                    <button onclick="showAuthModal('login')" class="text-sm text-gray-400 hover:text-white transition-all">登录</button>
+                    <button onclick="showAuthModal('register')" class="text-sm bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded-md transition-all">注册</button>
+                </div>
+                <div class="text-[10px] font-mono text-gray-500 hidden md:block">REAL-TIME MONITORING</div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8 max-w-6xl">
+        
+        <section id="view-dashboard" class="view-section active">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6 shadow-xl">
+                    <h3 class="text-sm font-bold text-gray-400 mb-4 flex items-center gap-2">🥇 开发者贡献 Top 10</h3>
+                    <div id="chart-dev" class="w-full h-[350px]"></div>
+                </div>
+        
+                <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6 shadow-xl">
+                    <h3 class="text-sm font-bold text-gray-400 mb-4 flex items-center gap-2">📊 事件类型分布</h3>
+                    <div id="chart-type" class="w-full h-[350px]"></div>
+                </div>
+        
+                <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6 shadow-xl">
+                    <h3 class="text-sm font-bold text-gray-400 mb-4 flex items-center gap-2">🏷️ 热门技术标签</h3>
+                    <div id="chart-topic" class="w-full h-[350px] flex items-center justify-center"></div>
+                </div>
+        
+                <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6 shadow-xl">
+                    <h3 class="text-sm font-bold text-gray-400 mb-4 flex items-center gap-2">🕒 24小时活跃度趋势</h3>
+                    <div id="chart-trend" class="w-full h-[350px]"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-rank" class="view-section">
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl shadow-2xl overflow-hidden">
+                <div class="p-6 border-b border-[#30363d] flex justify-between items-center bg-[#161b22]/50">
+                    <h2 class="font-bold text-lg">Top Starred Repositories</h2>
+                    <div class="flex items-center gap-4">
+                        <button onclick="changePage(-1)" id="prev-btn" class="p-2 rounded bg-[#21262d] border border-[#30363d] disabled:opacity-30">上页</button>
+                        <span id="page-info" class="text-xs font-mono">Page 1</span>
+                        <button onclick="changePage(1)" id="next-btn" class="p-2 rounded bg-[#21262d] border border-[#30363d] disabled:opacity-30">下页</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-[#0d1117] text-gray-500 text-xs uppercase">
+                            <tr>
+                                <th class="px-6 py-4">Rank</th>
+                                <th class="px-6 py-4">Repository</th>
+                                <th class="px-6 py-4 text-center">Language</th>
+                                <th class="px-6 py-4 text-right">Stars</th>
+                            </tr>
+                        </thead>
+                        <tbody id="repo-table-body" class="divide-y divide-[#30363d]"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-table-details" class="view-section hidden w-full h-[calc(100vh-140px)] p-2">
+    
+            <div class="flex flex-row gap-4 h-full w-full overflow-hidden">
+                
+                <div class="w-64 bg-[#161b22] border border-[#30363d] rounded-xl p-4 flex flex-col shrink-0 h-full">
+                    <div class="flex justify-between items-center mb-4 px-2 border-b border-[#30363d] pb-2">
+                        <h4 class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">数据字典</h4>
+                        <span class="bg-blue-500/10 text-blue-400 px-1.5 py-0.5 rounded text-[8px]">11 TABLES</span>
+                    </div>
+                    <div id="table-list-container" class="flex flex-col gap-1 overflow-y-auto pr-1 flex-1 custom-scrollbar">
+                        </div>
+                </div>
+        
+                <div class="flex-1 bg-[#161b22] border border-[#30363d] rounded-xl flex flex-col min-w-0 h-full overflow-hidden">
+                    
+                    <div class="p-4 border-b border-[#30363d] bg-[#1c2128] flex justify-between items-center shrink-0">
+                        <span class="font-mono text-xs text-blue-400 uppercase tracking-widest" id="current-table-name">SELECT A TABLE</span>
+                        <span class="text-[10px] text-gray-500">REAL-TIME DATA</span>
+                    </div>
+        
+                    <div class="overflow-auto flex-1 custom-scrollbar w-full bg-[#0d1117]/30">
+                        <table class="w-full text-xs text-left border-collapse">
+                            <thead id="raw-table-head" class="bg-[#0d1117] text-gray-500 sticky top-0 z-20 border-b border-[#30363d]">
+                                </thead>
+                            <tbody id="raw-table-body" class="divide-y divide-[#30363d]">
+                                </tbody>
+                        </table>
+                    </div>
+        
+                    <div class="p-3 border-t border-[#30363d] bg-[#161b22] flex items-center justify-between shrink-0">
+                        <div class="text-[10px] text-gray-500 font-mono">
+                            COUNT: <span id="raw-total-count">0</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeRawPage(-1)" id="raw-prev-btn" class="px-3 py-1 bg-[#21262d] border border-[#30363d] rounded text-[10px] hover:bg-[#30363d] disabled:opacity-30 transition-all">PREV</button>
+                            <span id="raw-page-info" class="text-[10px] font-mono px-4 text-blue-400">PAGE 1</span>
+                            <button onclick="changeRawPage(1)" id="raw-next-btn" class="px-3 py-1 bg-[#21262d] border border-[#30363d] rounded text-[10px] hover:bg-[#30363d] disabled:opacity-30 transition-all">NEXT</button>
+                        </div>
+                    </div>
+                </div> 
+            </div> 
+        </section>
+
+        <!-- 我的仓库视图 -->
+        <section id="view-my-repos" class="view-section hidden">
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl shadow-2xl overflow-hidden">
+                <div class="p-6 border-b border-[#30363d] flex justify-between items-center bg-[#161b22]/50">
+                    <div class="flex gap-4">
+                        <button onclick="showMyReposTab('repos')" class="my-repos-tab-btn px-4 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-400">
+                            我的仓库
+                        </button>
+                        <button onclick="showMyReposTab('dashboard')" class="my-repos-tab-btn px-4 py-2 text-sm font-medium text-gray-400 hover:text-white transition-all">
+                            个人仪表板
+                        </button>
+                    </div>
+                    <button onclick="showCreateRepoModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-all text-sm">
+                        + 新建仓库
+                    </button>
+                </div>
+                <div class="p-6">
+                    <!-- 仓库列表标签页 -->
+                    <div id="my-repos-tab-repos" class="my-repos-tab-content">
+                        <div id="my-repos-list" class="space-y-4">
+                            <div class="text-center py-10 text-gray-500 animate-pulse">正在加载仓库列表...</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 个人仪表板标签页 -->
+                    <div id="my-repos-tab-dashboard" class="my-repos-tab-content hidden">
+                        <div id="user-dashboard-content">
+                            <div class="text-center py-10 text-gray-500 animate-pulse">正在加载个人仪表板...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 我的组织视图 -->
+        <section id="view-my-orgs" class="view-section hidden">
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl shadow-2xl overflow-hidden">
+                <div class="p-6 border-b border-[#30363d] flex justify-between items-center bg-[#161b22]/50">
+                    <h2 class="font-bold text-lg">我的组织</h2>
+                    <button onclick="showCreateOrgModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-all text-sm">
+                        + 新建组织
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div id="my-orgs-list" class="space-y-4">
+                        <div class="text-center py-10 text-gray-500 animate-pulse">正在加载组织列表...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 组织详情视图 -->
+        <section id="view-org-detail" class="view-section hidden">
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl shadow-2xl overflow-hidden">
+                <div class="p-6 border-b border-[#30363d] flex justify-between items-center bg-[#161b22]/50">
+                    <div class="flex items-center gap-4">
+                        <button onclick="switchView('my-orgs')" class="px-4 py-2 bg-[#21262d] border border-[#30363d] rounded-md text-sm hover:bg-[#30363d] transition-all">
+                            ← 返回组织列表
+                        </button>
+                        <h2 id="org-detail-title" class="font-bold text-lg">组织详情</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="showEditOrgModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-all text-sm">
+                            编辑组织
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div id="org-detail-content" class="space-y-6">
+                        <div class="text-center py-10 text-gray-500 animate-pulse">正在加载组织详情...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 管理员面板视图 -->
+        <section id="view-admin-panel" class="view-section hidden">
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl shadow-2xl overflow-hidden">
+                <div class="p-6 border-b border-[#30363d] bg-[#161b22]/50">
+                    <h2 class="font-bold text-lg">管理员面板</h2>
+                </div>
+                <div class="p-6">
+                    <div id="admin-panel-content">
+                        <div class="text-center py-10 text-gray-500 animate-pulse">正在加载管理员面板...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 仓库详情视图 -->
+        <section id="view-repo-detail" class="view-section hidden">
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl shadow-2xl overflow-hidden">
+                <div class="p-6 border-b border-[#30363d] flex justify-between items-center bg-[#161b22]/50">
+                    <button onclick="switchView('my-repos')" class="px-4 py-2 bg-[#21262d] border border-[#30363d] rounded-md text-sm hover:bg-[#30363d] transition-all">
+                        ← 返回仓库列表
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div id="repo-detail-content" class="space-y-6">
+                        <div class="text-center py-10 text-gray-500 animate-pulse">正在加载仓库详情...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="detail-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div id="modal-card" class="bg-[#161b22] border border-[#30363d] w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden transform scale-95 opacity-0 transition-all duration-300">
+            <div class="p-8 border-b border-[#30363d] relative">
+                <button onclick="closeModal()" class="absolute top-6 right-6 text-gray-500 hover:text-white text-xl">✕</button>
+                <h3 id="m-name" class="text-3xl font-bold text-white">项目名称</h3>
+                <p id="m-owner" class="text-blue-400 font-mono text-sm mt-1">by owner</p>
+            </div>
+            <div id="m-body" class="p-8 space-y-8 max-h-[70vh] overflow-y-auto">
+                </div>
+        </div>
+    </div>
+
+    <div id="auth-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center z-[100] p-4">
+        <div class="bg-[#161b22] border border-[#30363d] w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="p-6 border-b border-[#30363d] flex justify-between items-center">
+                <h3 id="auth-title" class="text-xl font-bold text-white">登录到系统</h3>
+                <button onclick="closeAuthModal()" class="text-gray-500 hover:text-white">✕</button>
+            </div>
+            <div id="user-type-selector" class="flex p-1 bg-[#0d1117] border border-[#30363d] rounded-xl mb-6 hidden">
+                <button type="button" onclick="setUserType('individual')" id="type-individual" 
+                        class="flex-1 py-2 text-[10px] font-bold uppercase rounded-lg bg-blue-600 text-white transition-all">
+                    Developer
+                </button>
+                <button type="button" onclick="setUserType('organization')" id="type-organization" 
+                        class="flex-1 py-2 text-[10px] font-bold uppercase text-gray-500 hover:text-white transition-all">
+                    Organization
+                </button>
+                <button type="button" onclick="setUserType('bot')" id="type-bot" 
+                        class="flex-1 py-2 text-[10px] font-bold uppercase text-gray-500 hover:text-white transition-all">
+                    Admin/Bot
+                </button>
+            </div>
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="p-8 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 uppercase mb-1">Username</label>
+                    <input type="text" id="auth-username" required class="w-full bg-[#0d1117] border border-[#30363d] rounded-lg px-4 py-2 text-sm focus:border-blue-500 outline-none">
+                </div>
+                <div id="email-field" class="hidden">
+                    <label class="block text-xs font-medium text-gray-500 uppercase mb-1">Email</label>
+                    <input type="email" id="auth-email" class="w-full bg-[#0d1117] border border-[#30363d] rounded-lg px-4 py-2 text-sm focus:border-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 uppercase mb-1">Password</label>
+                    <input type="password" id="auth-password" required class="w-full bg-[#0d1117] border border-[#30363d] rounded-lg px-4 py-2 text-sm focus:border-blue-500 outline-none">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-lg transition-all shadow-lg shadow-blue-600/20">
+                    立即登录
+                </button>
+                <p class="text-center text-xs text-gray-500 mt-4">
+                    <span id="auth-switch-text">没有账号？</span>
+                    <button type="button" onclick="toggleAuthMode()" id="auth-switch-btn" class="text-blue-400 hover:underline">立即注册</button>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:8000/api/v1";
+        let authMode = 'login';
+        let selectedUserType = 'individual'; // 默认选中的类型
+        let developerVelocityMap = {};
+        let allRepos = [];
+        let currentPage = 1;
+        const itemsPerPage = 12;
+        let currentRawTable = 'events';
+        let currentRawPage = 1;
+        const rawPageSize = 50; // 每页显示 50 条
+        let currentRole = 'user'; // 默认角色
+
+        // 11 张表名定义
+        const ALL_TABLES = [
+            "events", "repositories", "users", "repositories_detail", "repo_topics",
+            "pull_requests", "users_detail", "repo_branches", "repo_contributors", "stargazers", "user_follows"
+        ];
+        // --- 核心安全逻辑 --
+
+        // --- A. 切换选中状态的函数 ---
+        function setUserType(type) {
+            selectedUserType = type;
+            const types = ['individual', 'organization', 'bot'];
+            
+            types.forEach(t => {
+                const btn = document.getElementById(`type-${t}`);
+                if (t === type) {
+                    // 选中样式
+                    btn.classList.add('bg-blue-600', 'text-white');
+                    btn.classList.remove('text-gray-500');
+                } else {
+                    // 未选中样式
+                    btn.classList.remove('bg-blue-600', 'text-white');
+                    btn.classList.add('text-gray-500');
+                }
+            });
+        }
+
+        // --- B. 修改弹窗显示逻辑 ---
+        function showAuthModal(mode) {
+            authMode = mode;
+            const modal = document.getElementById('auth-modal');
+            const typeSelector = document.getElementById('user-type-selector'); // 获取选择器
+            const emailField = document.getElementById('email-field');
+            const title = document.getElementById('auth-title');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const switchBtn = document.getElementById('auth-switch-btn');
+            const switchText = document.getElementById('auth-switch-text');
+
+            modal.classList.remove('hidden');
+            
+            if (mode === 'register') {
+                title.innerText = '创建新账号';
+                submitBtn.innerText = '提交注册';
+                emailField.classList.remove('hidden');
+                typeSelector.classList.remove('hidden'); // 注册时显示选择器
+                switchText.innerText = '已有账号？';
+                switchBtn.innerText = '立即登录';
+                setUserType('individual'); // 每次打开注册默认为 Developer
+            } else {
+                title.innerText = '登录到系统';
+                submitBtn.innerText = '立即登录';
+                emailField.classList.add('hidden');
+                typeSelector.classList.add('hidden');    // 登录时隐藏选择器
+                switchText.innerText = '没有账号？';
+                switchBtn.innerText = '立即注册';
+            }
+        }
+
+        // --- C. 修改提交逻辑 (包含 user_type) ---
+        async function handleAuthSubmit(event) {
+            event.preventDefault();
+            const username = document.getElementById('auth-username').value;
+            const password = document.getElementById('auth-password').value;
+            const email = document.getElementById('auth-email').value;
+
+            try {
+                if (authMode === 'register') {
+                    const res = await fetch(`${API_BASE}/lab/auth/register`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ 
+                            username, 
+                            email, 
+                            password,
+                            user_type: selectedUserType // 发送选中的类型到后端
+                        })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        alert(`注册成功！已作为 ${selectedUserType} 创建账号，请登录`);
+                        showAuthModal('login');
+                    } else {
+                        // 1. 获取后端返回的原始错误信息
+                        const errorData = await res.json();
+                        console.error("Registration Error Detail:", errorData);
+
+                        // 2. 解析 FastAPI 特有的 422 错误数组
+                        let errorMessage = "注册失败：";
+                        if (errorData.detail && Array.isArray(errorData.detail)) {
+                            // 将错误列表转化为易读的字符串
+                            errorMessage += errorData.detail.map(err => {
+                                const field = err.loc[err.loc.length - 1]; // 提取出错的字段名
+                                return `\n- 【${field}】: ${err.msg}`;
+                            }).join('');
+                        } else {
+                            // 如果是 400 或其他普通错误
+                            errorMessage += (errorData.detail || "未知错误");
+                        }
+
+                        // 3. 弹出详细提示
+                        alert(errorMessage);
+                    }
+                } else {
+                    // 登录逻辑保持不变...
+                    const formData = new FormData();
+                    formData.append('username', username);
+                    formData.append('password', password);
+                    const res = await fetch(`${API_BASE}/lab/auth/login`, { method: 'POST', body: formData });
+                    const data = await res.json();
+                    if (res.ok) {
+                        localStorage.setItem('lab_token', data.access_token);
+                        localStorage.setItem('lab_user', data.username);
+                        // 修复：保存 role 到 localStorage
+                        const roleToStore = (data.role || 'user').toLowerCase();
+                        localStorage.setItem('lab_role', roleToStore);
+                        location.reload();
+                    } else {
+                        alert("登录失败: 用户名或密码错误");
+                    }
+                }
+            } catch (e) {
+                alert("连接服务器失败");
+            }
+        }
+        // 封装统一的 Fetch，自动带上 Token
+        async function labFetch(endpoint, options = {}) {
+            const token = localStorage.getItem('lab_token');
+            const headers = {
+                'Content-Type': 'application/json',
+                ...options.headers,
+            };
+            
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            const response = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
+            
+            // 如果后端返回 401，说明 Token 失效，强制跳转登录
+            if (response.status === 401) {
+                logout();
+                alert("会话已过期，请重新登录");
+                return;
+            }
+            return response;
+        }
+
+        // 登录功能
+        async function handleLogin(username, password) {
+            const formData = new FormData();
+            formData.append('username', username);
+            formData.append('password', password);
+
+            try {
+                const res = await fetch(`${API_BASE}/lab/auth/login`, {
+                    method: 'POST',
+                    body: formData // 注意：OAuth2 标准要求使用 FormData
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('lab_token', data.access_token);
+                    localStorage.setItem('lab_user', data.username);
+
+                    const roleToStore = (data.role || 'user').toLowerCase();
+                    localStorage.setItem('lab_role', roleToStore);
+                    location.reload();
+                } else {
+                    alert(data.detail || "登录失败");
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // --- 修改后的核心状态管理逻辑 ---
+
+        function updateUIState() {
+            const token = localStorage.getItem('lab_token');
+            const user = localStorage.getItem('lab_user');
+            const rawRole = localStorage.getItem('lab_role') || 'user';
+            const role = rawRole.toLowerCase(); // 强制转为小写比较
+            const loggedInDiv = document.getElementById('user-logged-in');
+            const guestDiv = document.getElementById('user-guest');
+            const usernameSpan = document.getElementById('current-username');
+            const avatarDiv = document.getElementById('user-avatar'); 
+            
+            // 获取需要权限控制的导航按钮
+            const navTableDetails = document.getElementById('nav-table-details');
+
+            if (token && user) {
+                // 1. 已登录：切换显示容器
+                loggedInDiv.classList.remove('hidden');
+                guestDiv.classList.add('hidden');
+                
+                // 2. 更新用户名展示（包含角色标识，方便调试）
+                usernameSpan.innerText = `${user} (${role.toUpperCase()})`;
+                
+                // 3. 更新头像：取用户名的第一个大写字母
+                const userAvatar = document.querySelector('#user-logged-in .w-8.h-8'); // 对应你HTML中的头像节点
+                if (userAvatar) userAvatar.innerText = user.charAt(0).toUpperCase();
+
+                // 4. --- 核心权限控制逻辑 ---
+                const navMyRepos = document.getElementById('nav-my-repos');
+                
+                const navMyOrgs = document.getElementById('nav-my-orgs');
+                const navAdminPanel = document.getElementById('nav-admin-panel');
+                
+                // user 和 organization 可以看到"我的仓库"
+                if (role === 'user' || role === 'organization') {
+                    navMyRepos.classList.remove('hidden');
+                } else {
+                    navMyRepos.classList.add('hidden');
+                }
+                
+                // organization 角色可以看到"我的组织"
+                if (role === 'organization') {
+                    navMyOrgs.classList.remove('hidden');
+                } else {
+                    navMyOrgs.classList.add('hidden');
+                }
+                
+                // admin 角色可以看到"管理员面板"和"数据详情"
+                if (role === 'admin') {
+                    navAdminPanel.classList.remove('hidden');
+                    navTableDetails.classList.remove('hidden'); 
+                } else {
+                    navAdminPanel.classList.add('hidden');
+                    navTableDetails.classList.add('hidden'); 
+                    // 如果普通用户当前正巧在"数据详情"或"管理员面板"视图，强制切回"概览看板"
+                    if (document.getElementById('view-table-details').classList.contains('active') ||
+                        document.getElementById('view-admin-panel').classList.contains('active')) {
+                        switchView('dashboard');
+                    }
+                }
+
+                console.log(`[Auth] 用户 ${user} [${role}] 已登录`);
+            } else {
+                // 5. 未登录/退出：恢复初始状态
+                loggedInDiv.classList.add('hidden');
+                guestDiv.classList.remove('hidden');
+                navTableDetails.classList.add('hidden'); // 访客隐藏敏感功能
+                console.log("[Auth] 当前为访客模式");
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('lab_token');
+            localStorage.removeItem('lab_user');
+            localStorage.removeItem('lab_role'); // 修复：清除 role
+            updateUIState();
+        }
+
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function toggleAuthMode() {
+            showAuthModal(authMode === 'login' ? 'register' : 'login');
+        }
+
+        // 初始化左侧表列表
+        function initTableList() {
+            const container = document.getElementById('table-list-container');
+            container.innerHTML = ALL_TABLES.map(tableName => `
+                <button onclick="switchRawTable('${tableName}')" 
+                        id="btn-table-${tableName}"
+                        class="table-nav-item p-2.5 text-left text-xs rounded-lg hover:bg-[#21262d] transition-all border border-transparent truncate">
+                    ${tableName.toUpperCase().replace('_', ' ')}
+                </button>
+            `).join('');
+        }
+
+        // 切换表时的入口函数
+        function switchRawTable(tableName) {
+            currentRawTable = tableName;
+            currentRawPage = 1; // 切换表时重置为第一页
+            loadTableRawData();
+        }
+
+        // 分页点击函数
+        function changeRawPage(step) {
+            currentRawPage += step;
+            if (currentRawPage < 1) currentRawPage = 1;
+            loadTableRawData();
+            // 滚动到顶部方便阅读
+            document.querySelector('#view-table-details .overflow-auto').scrollTop = 0;
+        }
+
+        // 视图切换
+        function switchView(viewName) {
+            // 1. 处理导航栏按钮状态
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('nav-active', 'text-white');
+                el.classList.add('text-gray-400');
+            });
+            const activeNav = document.getElementById(`nav-${viewName}`);
+            if (activeNav) {
+                activeNav.classList.add('nav-active', 'text-white');
+                activeNav.classList.remove('text-gray-400');
+            }
+
+            // 2. 处理视图显示/隐藏
+            document.querySelectorAll('.view-section').forEach(el => {
+                // 先隐藏所有视图，并移除可能干扰布局的 flex/block 类名
+                el.classList.add('hidden');
+                el.classList.remove('active', 'flex', 'block');
+            });
+
+            const targetView = document.getElementById(`view-${viewName}`);
+            if (targetView) {
+                targetView.classList.remove('hidden');
+                targetView.classList.add('active');
+
+                // --- 核心逻辑：针对不同页面赋予不同的布局模式 ---
+                if (viewName === 'table-details') {
+                    // 数据详情页：使用 flex 确保侧边栏和表格左右对齐
+                    targetView.classList.add('flex');
+                } else {
+                    // 概览看板和星标排行：使用 block 确保图表全屏堆叠排列
+                    targetView.classList.add('block');
+                }
+            }
+
+            // 3. 针对特定页面的初始化逻辑
+            if (viewName === 'dashboard') {
+                // 重新初始化或 resize 图表以适应布局
+                if (typeof initCharts === 'function') initCharts();
+                if (typeof initTopicChart === 'function') initTopicChart();
+            }
+            
+            if (viewName === 'rank') {
+                // 切换到"星标排行"视图时，加载排行数据
+                if (typeof loadRankData === 'function') {
+                    loadRankData();
+                }
+            }
+            
+            if (viewName === 'table-details') {
+                // 切换到详情页时，如果没选过表，默认加载第一个
+                // 注意：如果你有 currentRawTable 变量，建议直接用它
+                const tableToLoad = typeof currentRawTable !== 'undefined' ? currentRawTable : 'events';
+                loadTableRawData(tableToLoad);
+            }
+            
+            if (viewName === 'my-repos') {
+                // 切换到"我的仓库"视图时，加载仓库列表
+                if (typeof loadMyRepos === 'function') {
+                    loadMyRepos();
+                    // 确保显示仓库列表标签页
+                    showMyReposTab('repos');
+                }
+            }
+            
+            if (viewName === 'my-orgs') {
+                // 切换到"我的组织"视图时，加载组织列表
+                if (typeof loadMyOrgs === 'function') loadMyOrgs();
+            }
+            
+            if (viewName === 'org-detail') {
+                // 切换到"组织详情"视图时，如果 currentOrgName 存在，加载组织详情
+                if (typeof currentOrgName !== 'undefined' && currentOrgName && typeof loadOrgDetail === 'function') {
+                    loadOrgDetail(currentOrgName);
+                }
+            }
+            
+            if (viewName === 'admin-panel') {
+                // 切换到"管理员面板"视图时，加载管理员数据
+                if (typeof loadAdminPanel === 'function') loadAdminPanel();
+            }
+            
+            if (viewName === 'repo-detail') {
+                // 仓库详情视图已在 openRepoDetail 中加载
+            }
+        }
+
+        async function initTopicChart() {
+            const container = document.getElementById('chart-topic');
+            if (!container) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/stats/topics-distribution`);
+                const data = await res.json();
+
+                if (!data || data.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center space-y-3 p-8 animate-pulse">
+                            <div class="text-5xl">🔭</div>
+                            <p class="text-blue-400 font-bold text-lg">我们的探测器迷路了...</p>
+                            <p class="text-gray-500 text-xs px-10">
+                                数据库里一张标签（Topic）都没有
+                                <br><span class="opacity-50 mt-2 block">(快去检查下 repo_topics 表是否有数据吧)</span>
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // 渲染图表
+                const topicChart = echarts.init(container, 'dark');
+                topicChart.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+                    grid: { left: '3%', right: '10%', bottom: '3%', containLabel: true },
+                    xAxis: { type: 'value', splitLine: { show: false } },
+                    yAxis: { 
+                        type: 'category', 
+                        data: data.map(d => d.name).reverse(),
+                        axisLabel: { color: '#8b949e' }
+                    },
+                    series: [{
+                        name: '相关仓库',
+                        type: 'bar',
+                        data: data.map(d => d.value).reverse(),
+                        itemStyle: {
+                            color: new echarts.graphic.LinearGradient(1, 0, 0, 0, [
+                                { offset: 0, color: '#238636' },
+                                { offset: 1, color: '#2ea043' }
+                            ]),
+                            borderRadius: [0, 15, 15, 0]
+                        },
+                        label: { show: true, position: 'right', color: '#fff', fontSize: 10 }
+                    }]
+                });
+                
+                window.addEventListener('resize', () => topicChart.resize());
+
+            } catch (e) {
+                console.error("Topic Chart Error:", e);
+                container.innerHTML = `<p class="text-red-400 text-xs italic">信号干扰中...无法获取标签分布</p>`;
+            }
+        }
+
+        // 初始化 ECharts
+        async function initCharts() {
+            try {
+                //const res = await fetch(`${API_BASE}/stats/summary`);
+                const res = await labFetch(`/stats/summary`);
+                const data = await res.json();
+
+                // 开发者贡献 Top 10
+                const devChart = echarts.init(document.getElementById('chart-dev'), 'dark');
+                devChart.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: { trigger: 'axis' },
+                    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                    xAxis: { type: 'value', splitLine: { lineStyle: { color: '#30363d' } } },
+                    yAxis: { type: 'category', data: data.top_developers.map(d => d.login).reverse() },
+                    series: [{
+                        type: 'bar',
+                        data: data.top_developers.map(d => d.count).reverse(),
+                        itemStyle: { color: '#3182ce', borderRadius: [0, 4, 4, 0] }
+                    }]
+                });
+
+                // 事件类型分布
+                const typeChart = echarts.init(document.getElementById('chart-type'), 'dark');
+                typeChart.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: { trigger: 'item' },
+                    legend: { orient: 'vertical', left: 'left', textStyle: { fontSize: 10 } },
+                    series: [{
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: { borderRadius: 10, borderColor: '#161b22', borderWidth: 2 },
+                        label: { show: false },
+                        data: data.event_distribution.map(e => ({ value: e.value, name: e.type }))
+                    }]
+                });
+
+                // 活跃趋势
+                const trendChart = echarts.init(document.getElementById('chart-trend'), 'dark');
+                trendChart.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: { trigger: 'axis' },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '10%',
+                        containLabel: true
+                    },
+                    xAxis: { type: 'category', boundaryGap: false, data: data.trend.map(t => t.time + ':00') },
+                    yAxis: { type: 'value', splitLine: { lineStyle: { color: '#30363d' } } },
+                    series: [{
+                        data: data.trend.map(t => t.value),
+                        type: 'line',
+                        smooth: true,
+                        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: '#3182ce'}, {offset: 1, color: 'transparent'}]) },
+                        lineStyle: { color: '#3182ce', width: 3 }
+                    }]
+                });
+            } catch (e) { console.error("Stats Error:", e); }
+        }
+
+        // 仓库列表渲染
+        async function loadRankData() {
+            const tbody = document.getElementById('repo-table-body');
+            if (!tbody) return;
+            
+            // 显示加载状态
+            tbody.innerHTML = '<tr><td colspan="4" class="p-20 text-center animate-pulse text-gray-500">正在加载星标排行数据...</td></tr>';
+            
+            try {
+                const res = await fetch(`${API_BASE}/repos/top/stars`);
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+                }
+                allRepos = await res.json();
+                
+                if (!allRepos || allRepos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="p-20 text-center text-gray-500">暂无数据</td></tr>';
+                    return;
+                }
+                
+                renderTable();
+            } catch (e) {
+                console.error('Load rank data error:', e);
+                tbody.innerHTML = `<tr><td colspan="4" class="p-20 text-center text-red-400">加载失败: ${e.message}</td></tr>`;
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('repo-table-body');
+            const start = (currentPage - 1) * itemsPerPage;
+            const pageData = allRepos.slice(start, start + itemsPerPage);
+            
+            tbody.innerHTML = pageData.map((r, i) => `
+                <tr onclick="openDetails('${r.full_name}',${r.repo_id || r.id || 'null'})" class="hover:bg-[#21262d] cursor-pointer transition-colors group">
+                    <td class="px-6 py-4 font-mono text-gray-500">${start + i + 1}</td>
+                    <td class="px-6 py-4 font-bold group-hover:text-blue-400">${r.full_name}</td>
+                    <td class="px-6 py-4 text-center"><span class="px-2 py-0.5 bg-[#30363d] rounded-full text-[10px] text-emerald-400 border border-emerald-500/20">${r.language || 'Mix'}</span></td>
+                    <td class="px-6 py-4 text-right font-mono text-orange-400">${r.stargazers_count.toLocaleString()}</td>
+                </tr>
+            `).join('');
+            
+            document.getElementById('page-info').innerText = `Page ${currentPage} / ${Math.ceil(allRepos.length / itemsPerPage)}`;
+        }
+
+        function changePage(step) {
+            currentPage += step;
+            renderTable();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 仓库详情获取
+        async function openDetails(fullName, repoId) {
+            console.log("点击的仓库数据:", { fullName, repoId }); // 👈 添加这一行用于调试
+
+            const modal = document.getElementById('detail-modal');
+            const card = document.getElementById('modal-card');
+            const body = document.getElementById('m-body');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => { card.classList.remove('scale-95', 'opacity-0'); }, 10);
+            body.innerHTML = '<div class="py-10 text-center text-gray-500 animate-pulse">正在深度关联数据...</div>';
+
+            try {
+                const [repoRes, eventRes, prRes, velocityRes] = await Promise.all([
+                    fetch(`${API_BASE}/repos/${fullName}`),
+                    fetch(`${API_BASE}/repos/${fullName}/events?limit=6`),
+                    fetch(`${API_BASE}/repos/${fullName}/pulls?limit=5`),
+                    fetch(`${API_BASE}/users/rank/velocity`).catch(() => null)
+                ]);
+                const [data, events, pulls] = await Promise.all([repoRes.json(), eventRes.json(), prRes.json()]);
+                
+                if (velocityRes && velocityRes.ok) {
+                    const vData = await velocityRes.json();
+                    developerVelocityMap = {}; // 清空旧数据
+                    if (Array.isArray(vData)) {
+                        vData.forEach(v => {
+                            developerVelocityMap[v.username] = v;
+                        });
+                    }
+                }
+
+                document.getElementById('m-name').innerText = data.full_name.split('/')[1];
+                document.getElementById('m-owner').innerText = `by ${data.owner_login}`;
+
+                body.innerHTML = `
+                    <div class="space-y-6">
+                        <p class="text-gray-300 text-lg">${data.detail?.description || '暂无项目描述'}</p>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-[#0d1117] p-4 rounded-xl border border-[#30363d]">
+                                <p class="text-[10px] text-gray-500 uppercase">Stars</p>
+                                <p class="text-xl font-bold text-orange-400">${data.detail?.stargazers_count.toLocaleString() || 0}</p>
+                            </div>
+                            <div class="bg-[#0d1117] p-4 rounded-xl border border-[#30363d]">
+                                <p class="text-[10px] text-gray-500 uppercase">Forks</p>
+                                <p class="text-xl font-bold text-blue-400">${data.detail?.forks_count.toLocaleString() || 0}</p>
+                            </div>
+                            <div class="bg-[#0d1117] p-4 rounded-xl border border-[#30363d]">
+                                <p class="text-[10px] text-gray-500 uppercase">PRs</p>
+                                <p class="text-xl font-bold text-purple-400">${pulls.length}</p>
+                            </div>
+                            <div class="bg-[#0d1117] p-4 rounded-xl border border-[#30363d]">
+                                <p class="text-[10px] text-gray-500 uppercase">Issues</p>
+                                <p class="text-xl font-bold text-red-400">${data.detail?.open_issues_count || 0}</p>
+                            </div>
+                        </div>
+                        <div class="mt-8 border-t border-[#30363d] pt-6">
+                            <h4 class="text-xs font-bold text-blue-400 uppercase mb-4 tracking-widest flex items-center gap-2">
+                                🚀 核心开发者近期足迹 <span class="text-[10px] text-gray-600 font-normal">(跨项目活跃分析)</span>
+                            </h4>
+                            <div id="footprint-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="col-span-2 text-center py-4 text-gray-600 animate-pulse text-xs">正在追踪开发者去向...</div>
+                            </div>
+                        </div>
+                        <div class="mt-8 border-t border-[#30363d] pt-6">
+                            <h4 class="text-xs font-bold text-emerald-400 uppercase mb-4 tracking-widest flex items-center gap-2">
+                                🌐 关联项目生态网 <span class="text-[10px] text-gray-600 font-normal">(基于共同开发者)</span>
+                            </h4>
+                            <div id="related-repos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="col-span-2 text-center py-4 text-gray-600 animate-pulse text-xs">正在探测关联维度...</div>
+                            </div>
+                        </div>
+                        <div class="mt-8 border-t border-[#30363d] pt-6">
+                            <h4 class="text-xs font-bold text-pink-400 uppercase mb-4 tracking-widest flex items-center gap-2">
+                                🧬 项目“破圈”度分析 <span class="text-[10px] text-gray-600 font-normal">(开发者跨领域分布)</span>
+                            </h4>
+                            <div id="cross-pollination-chart" style="width: 100%; height: 260px;" class="bg-[#0d1117] rounded-xl border border-[#30363d] p-2">
+                                <div class="flex items-center justify-center h-full text-gray-600 text-[10px] animate-pulse">
+                                    正在解析跨领域贡献因子...
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-gray-500 uppercase mb-3 tracking-widest">Recent Pull Requests</h4>
+                            <div class="space-y-2">
+                                ${pulls.map(p => `
+                                    <div class="p-3 bg-[#0d1117] rounded-lg border border-[#30363d] flex justify-between items-center">
+                                        <span class="text-sm truncate pr-4 text-gray-200">${p.title}</span>
+                                        <span class="text-[10px] px-2 py-0.5 rounded ${p.state === 'open' ? 'bg-green-900/20 text-green-400' : 'bg-purple-900/20 text-purple-400'} border border-current opacity-70">${p.state}</span>
+                                    </div>
+                                `).join('') || '<p class="text-gray-600 italic text-sm">暂无 PR 记录</p>'}
+                            </div>
+                        </div>
+                        <div class="relative timeline-line ml-1 space-y-6 pt-4">
+                            <h4 class="text-xs font-bold text-gray-500 uppercase mb-6 tracking-widest">Activity Stream</h4>
+                            ${events.map(e => `
+                                <div class="relative pl-8">
+                                    <div class="absolute left-0 top-1 w-4 h-4 bg-[#161b22] border-2 border-blue-500 rounded-full z-10"></div>
+                                    <div class="flex items-center gap-3">
+                                        <div onclick="showUserNetwork('${e.user_login}')" class="flex items-center gap-3 cursor-pointer hover:bg-white/5 p-1 rounded transition-all group">
+                                            <img src="${e.user_avatar}" class="w-6 h-6 rounded-full border border-gray-700 group-hover:border-blue-500">
+                                            <span class="text-sm font-bold group-hover:text-blue-400">${e.user_login}</span>
+                                            <span class="text-[10px] px-1.5 py-0.5 bg-[#30363d] rounded text-blue-300 font-mono">${e.type}</span>
+                                            <span class="text-[10px] text-gray-600 ml-auto font-mono">${e.created_at}</span>
+                                        </div>
+                                        <span class="text-[10px] px-1.5 py-0.5 bg-[#30363d] rounded text-blue-300 font-mono">${e.type}</span>
+                                        <span class="text-[10px] text-gray-600 ml-auto font-mono">${e.created_at}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                loadDeveloperFootprints(repoId);
+                loadRelatedRepos(repoId);
+                loadCrossPollination(repoId);
+            } catch (e) { body.innerHTML = `Error: ${e.message}`; }
+        }
+
+        async function showUserNetwork(login) {
+            // 1. 在模态框内寻找或创建展示容器
+            let networkBox = document.getElementById('user-network-box');
+            if (!networkBox) {
+                const body = document.getElementById('m-body');
+                networkBox = document.createElement('div');
+                networkBox.id = 'user-network-box';
+                networkBox.className = 'mt-6 p-4 bg-blue-900/10 border border-blue-500/20 rounded-xl animate-fadeIn';
+                body.appendChild(networkBox);
+            }
+
+            networkBox.innerHTML = `<p class="text-xs text-center text-gray-500 animate-pulse">正在获取 ${login} 的关系链...</p>`;
+            
+            // 平滑滚动到新增的内容区域
+            networkBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+            try {
+                const res = await fetch(`${API_BASE}/users/${login}/network`);
+                if (!res.ok) throw new Error("用户数据不可用");
+                const data = await res.json();
+
+                // 2. 渲染关系链内容
+                networkBox.innerHTML = `
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-xs font-bold text-blue-400 uppercase tracking-widest">🌐 ${login} 的开发者社交网络</h4>
+                        <button onclick="this.parentElement.parentElement.remove()" class="text-gray-500 hover:text-white text-xs">关闭 ×</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <p class="text-[10px] text-gray-500 mb-3 flex justify-between">FOLLOWERS <span>${data.followers.length}</span></p>
+                            <div class="flex -space-x-2 overflow-hidden hover:space-x-1 transition-all">
+                                ${data.followers.map(f => `
+                                    <img title="${f.login}" src="${f.avatar}" class="w-8 h-8 rounded-full border-2 border-[#161b22] hover:scale-110 hover:z-20 transition-transform cursor-help">
+                                `).join('') || '<span class="text-xs text-gray-600 italic">暂无数据</span>'}
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-gray-500 mb-3 flex justify-between">FOLLOWING <span>${data.following.length}</span></p>
+                            <div class="flex -space-x-2 overflow-hidden hover:space-x-1 transition-all">
+                                ${data.following.map(f => `
+                                    <img title="${f.login}" src="${f.avatar}" class="w-8 h-8 rounded-full border-2 border-[#161b22] hover:scale-110 hover:z-20 transition-transform cursor-help">
+                                `).join('') || '<span class="text-xs text-gray-600 italic">暂无数据</span>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (e) {
+                networkBox.innerHTML = `<p class="text-xs text-red-400 text-center">获取失败: ${e.message}</p>`;
+            }
+        }
+
+        function closeModal() {
+            const card = document.getElementById('modal-card');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => document.getElementById('detail-modal').classList.add('hidden'), 200);
+        }
+
+        // 新增函数：加载并渲染足迹数据
+        async function loadDeveloperFootprints(repoId) {
+            const grid = document.getElementById('footprint-grid');
+            if (!grid) return;
+
+            // 1. 处理 ID 缺失的情况
+            if (!repoId || repoId === 'undefined') {
+                grid.innerHTML = `
+                    <div class="col-span-2 p-6 bg-blue-900/5 border border-dashed border-blue-500/20 rounded-xl flex flex-col items-center justify-center">
+                        <p class="text-gray-500 text-[10px]">🔍 正在等待索引同步...</p>
+                        <p class="text-gray-600 text-[9px] mt-1">(ID 未就绪，请尝试刷新页面或检查后端映射)</p>
+                    </div>`;
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/repos/${repoId}/developer-footprints`);
+                const data = await res.json();
+
+                // --- 1. 核心改进：增加数据格式校验 ---
+                // 如果 data 不是数组（即后端报错返回了 {"detail": "..."}），或者数组长度为 0
+                if (!res.ok || !Array.isArray(data) || data.length === 0) {
+                    // 获取报错详情（如果有）
+                    let displayMsg = "暂无活跃开发者跨库轨迹";
+                    if (data && data.detail) {
+                        displayMsg = typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail);
+                    }
+
+                    grid.innerHTML = `
+                        <div class="col-span-2 p-8 bg-[#0d1117] border border-[#30363d] rounded-xl flex flex-col items-center justify-center gap-3">
+                            <div class="w-10 h-10 bg-yellow-500/10 rounded-full flex items-center justify-center">
+                                <span class="text-yellow-500 text-lg">⚠️</span>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-gray-300 text-xs font-medium">数据探测中...</p>
+                                <p class="text-gray-500 text-[10px] mt-1">${displayMsg}</p>
+                            </div>
+                        </div>`;
+                    return;
+                }
+
+                // --- 2. 正常渲染逻辑 ---
+                grid.innerHTML = data.map(item => `
+                    <div class="p-3 bg-[#0d1117] rounded-lg border border-[#30363d] hover:border-blue-500/50 transition-all group hover:bg-blue-900/5">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex flex-col overflow-hidden">
+                                <span class="text-xs font-bold text-gray-200 group-hover:text-blue-400 truncate w-40" title="${item.repo_name}">
+                                    ${item.repo_name}
+                                </span>
+                                <span class="text-[9px] text-gray-500 mt-0.5">${item.dev_overlap} 位核心成员共同活跃</span>
+                            </div>
+                            <div class="bg-blue-500/10 px-2 py-1 rounded text-[10px] text-blue-400 font-mono flex-shrink-0">
+                                Score ${item.activity_score}
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1 mt-2">
+                            ${item.dev_names.map(name => {
+                                // ✨ 匹配预测图标逻辑
+                                const vInfo = developerVelocityMap[name];
+                                let iconHtml = '';
+                                if (vInfo) {
+                                    if (vInfo.prediction === 'Rising Star') {
+                                        iconHtml = `<span class="ml-1 text-green-400" title="潜力激增">🔥</span>`;
+                                    } else if (vInfo.prediction === 'Slowing Down') {
+                                        iconHtml = `<span class="ml-1 text-red-400" title="近期活跃下降">📉</span>`;
+                                    }
+                                }
+                                
+                                return `
+                                    <span class="text-[8px] px-1.5 py-0.5 bg-[#161b22] text-gray-400 rounded-sm border border-[#30363d] group-hover:border-blue-500/30 group-hover:text-blue-300 flex items-center">
+                                        ${name}${iconHtml}
+                                    </span>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (e) {
+                // --- 3. 网络或解析级错误 ---
+                grid.innerHTML = `
+                    <div class="col-span-2 p-4 bg-red-900/10 border border-red-500/20 rounded-xl text-center">
+                        <p class="text-red-400 text-[10px]">📡 雷达信号中断: ${e.message}</p>
+                    </div>`;
+            }
+        }
+
+        // 新增函数：加载关联仓库
+        async function loadRelatedRepos(repoId) {
+            const grid = document.getElementById('related-repos-grid');
+            if (!grid || !repoId || repoId === 'undefined') return;
+
+            try {
+                const res = await fetch(`${API_BASE}/repos/${repoId}/related`);
+                const data = await res.json();
+
+                if (!res.ok || !Array.isArray(data) || data.length === 0) {
+                    grid.innerHTML = `<p class="col-span-2 text-center py-4 text-gray-600 text-xs italic">暂未发现显著的跨库关联记录</p>`;
+                    return;
+                }
+
+                grid.innerHTML = data.map(item => `
+                    <div onclick="openDetails('${item.full_name}', ${item.repo_id})" 
+                        class="p-3 bg-[#0d1117] rounded-lg border border-[#30363d] hover:border-emerald-500/50 transition-all group cursor-pointer hover:bg-emerald-900/5">
+                        <div class="flex justify-between items-start">
+                            <div class="flex flex-col overflow-hidden">
+                                <span class="text-xs font-bold text-gray-200 group-hover:text-emerald-400 truncate w-36">${item.full_name}</span>
+                                <span class="text-[9px] text-gray-500 mt-1">⭐ ${item.stargazers_count.toLocaleString()} stars</span>
+                            </div>
+                            <div class="bg-emerald-500/10 px-2 py-1 rounded text-[9px] text-emerald-400 font-mono">
+                                ${item.overlap_count} 共用开发者
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                grid.innerHTML = `<p class="col-span-2 text-red-400 text-[10px] text-center">关联引擎异常: ${e.message}</p>`;
+            }
+        }
+
+        // 新增函数：加载并渲染“破圈”度分析图表
+        async function loadCrossPollination(repoId) {
+            const container = document.getElementById('cross-pollination-chart');
+            if (!container || !repoId || repoId === 'undefined') return;
+
+            try {
+                const res = await fetch(`${API_BASE}/repos/${repoId}/cross-pollination`);
+                const data = await res.json();
+
+                if (!res.ok || !Array.isArray(data) || data.length === 0) {
+                    container.innerHTML = `<div class="flex items-center justify-center h-full text-gray-600 text-xs italic">该项目开发者暂无明显的跨领域活跃记录</div>`;
+                    return;
+                }
+
+                // 初始化 ECharts 实例
+                const myChart = echarts.init(container, 'dark');
+                
+                const option = {
+                    backgroundColor: 'transparent',
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: { type: 'shadow' },
+                        formatter: '{b}: {c} 人次活跃'
+                    },
+                    grid: {
+                        left: '4%',
+                        right: '10%',
+                        bottom: '8%',
+                        top: '5%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'value',
+                        splitLine: { lineStyle: { color: '#30363d', type: 'dashed' } },
+                        axisLabel: { color: '#8b949e', fontSize: 10 }
+                    },
+                    yAxis: {
+                        type: 'category',
+                        data: data.map(d => d.topic).reverse(), // 翻转以使最高项在顶部
+                        axisLine: { show: false },
+                        axisTick: { show: false },
+                        axisLabel: { color: '#c9d1d9', fontSize: 10 }
+                    },
+                    series: [{
+                        name: '跨界活跃度',
+                        type: 'bar',
+                        data: data.map(d => d.count).reverse(),
+                        barWidth: '50%',
+                        itemStyle: {
+                            // 使用粉色渐变色，呼应“破圈”主题
+                            color: new echarts.graphic.LinearGradient(1, 0, 0, 0, [
+                                { offset: 0, color: '#f472b6' }, 
+                                { offset: 1, color: '#db2777' }
+                            ]),
+                            borderRadius: [0, 4, 4, 0]
+                        },
+                        label: {
+                            show: true,
+                            position: 'right',
+                            color: '#f472b6',
+                            fontSize: 10,
+                            fontWeight: 'bold'
+                        }
+                    }]
+                };
+
+                myChart.setOption(option);
+                
+                // 响应式处理
+                window.addEventListener('resize', () => myChart.resize());
+
+            } catch (e) {
+                console.error("Cross Pollination Error:", e);
+                container.innerHTML = `<div class="text-red-400 text-[10px] p-4 text-center">分析引擎故障: ${e.message}</div>`;
+            }
+        }
+
+        // 修改位置：在 script 标签最后，window.onload 之前
+        async function loadTableRawData() {
+            // 1. UI 状态更新
+            document.querySelectorAll('.table-nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(`btn-table-${currentRawTable}`).classList.add('active');
+            document.getElementById('current-table-name').innerText = `SYSTEM_TABLE: ${currentRawTable}`;
+            document.getElementById('raw-page-info').innerText = `PAGE ${currentRawPage}`;
+
+            const body = document.getElementById('raw-table-body');
+            const head = document.getElementById('raw-table-head');
+            
+            body.innerHTML = '<tr><td colspan="20" class="p-20 text-center animate-pulse text-gray-500">正在检索序列数据...</td></tr>';
+
+            try {
+                // 计算偏移量
+                const offset = (currentRawPage - 1) * rawPageSize;
+                
+                // 2. 发起请求 (确保后端支持 limit 和 offset 参数)
+                const res = await fetch(`${API_BASE}/stats/raw/${currentRawTable}?limit=${rawPageSize}&offset=${offset}`);
+                const data = await res.json();
+
+                if (!data || data.length === 0) {
+                    body.innerHTML = `<tr><td colspan="20" class="p-20 text-center text-gray-600">第 ${currentRawPage} 页无更多数据</td></tr>`;
+                    document.getElementById('raw-next-btn').disabled = true;
+                    return;
+                }
+
+                // 3. 动态生成表头
+                const columns = Object.keys(data[0]);
+                head.innerHTML = `<tr>${columns.map(col => `<th class="px-4 py-3 border-b border-[#30363d] whitespace-nowrap">${col}</th>`).join('')}</tr>`;
+
+                // 4. 填充数据
+                body.innerHTML = data.map(row => `
+                    <tr class="hover:bg-[#21262d]/50 transition-colors">
+                        ${columns.map(col => {
+                            let val = row[col];
+                            if (val === null) return `<td class="px-4 py-2 border-b border-[#30363d] text-gray-700 font-mono italic text-[10px]">null</td>`;
+                            
+                            // 特殊处理：如果是 repo_id 且是数字，渲染得显眼一点（针对你图4的报错）
+                            if (col.includes('id') && typeof val === 'number') {
+                                return `<td class="px-4 py-2 border-b border-[#30363d] text-blue-300 font-mono font-bold">${val}</td>`;
+                            }
+                            
+                            const displayVal = String(val).length > 60 ? String(val).substring(0, 60) + '...' : val;
+                            return `<td class="px-4 py-2 border-b border-[#30363d] text-gray-400 font-mono text-[10px]">${displayVal}</td>`;
+                        }).join('')}
+                    </tr>
+                `).join('');
+
+                // 更新按钮状态
+                document.getElementById('raw-prev-btn').disabled = (currentRawPage === 1);
+                document.getElementById('raw-next-btn').disabled = (data.length < rawPageSize);
+                document.getElementById('raw-total-count').innerText = data.length === rawPageSize ? `${offset + 1} - ${offset + rawPageSize}` : offset + data.length;
+
+            } catch (e) {
+                body.innerHTML = `<tr><td colspan="20" class="p-20 text-center text-red-500 font-mono">CRITICAL ERROR: ${e.message}</td></tr>`;
+            }
+        }
+        // ========== 仓库管理相关函数 ==========
+        
+        // 标签页切换（我的仓库页面）
+        function showMyReposTab(tabName) {
+            document.querySelectorAll('.my-repos-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.my-repos-tab-btn').forEach(el => {
+                el.classList.remove('border-b-2', 'border-blue-500', 'text-blue-400');
+                el.classList.add('text-gray-400');
+            });
+            
+            const targetTab = document.getElementById(`my-repos-tab-${tabName}`);
+            if (targetTab) {
+                targetTab.classList.remove('hidden');
+            }
+            
+            const activeBtn = document.querySelector(`button[onclick="showMyReposTab('${tabName}')"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('border-b-2', 'border-blue-500', 'text-blue-400');
+                activeBtn.classList.remove('text-gray-400');
+            }
+            
+            // 如果是仪表板标签页，加载数据
+            if (tabName === 'dashboard') {
+                loadUserDashboard();
+            }
+        }
+        
+        // 加载用户个人仪表板
+        async function loadUserDashboard() {
+            const container = document.getElementById('user-dashboard-content');
+            if (!container) return;
+            
+            const username = localStorage.getItem('lab_user');
+            if (!username) {
+                container.innerHTML = '<div class="text-center py-10 text-red-400">请先登录</div>';
+                return;
+            }
+            
+            try {
+                const [statsRes, reposStatsRes] = await Promise.all([
+                    labFetch(`/lab/users/${username}/stats`).catch(e => ({ ok: false, error: e })),
+                    labFetch(`/lab/users/${username}/repos/stats`).catch(e => ({ ok: false, error: e }))
+                ]);
+                
+                // 即使部分请求失败，也尝试显示可用的数据
+                let stats = null;
+                let reposStats = [];
+                
+                if (statsRes.ok) {
+                    stats = await statsRes.json();
+                } else {
+                    console.error('Failed to load stats:', statsRes.error || statsRes.status);
+                    // 创建一个默认的 stats 对象
+                    stats = {
+                        username: username,
+                        owned_repos: 0,
+                        total_commits: 0,
+                        created_issues: 0,
+                        created_prs: 0,
+                        starred_repos: 0,
+                        followers_count: 0,
+                        following_count: 0,
+                        collaborators_count: 0
+                    };
+                }
+                
+                if (reposStatsRes.ok) {
+                    reposStats = await reposStatsRes.json();
+                } else {
+                    console.error('Failed to load repos stats:', reposStatsRes.error || reposStatsRes.status);
+                }
+                
+                renderUserDashboard(stats, reposStats);
+            } catch (e) {
+                console.error('Load dashboard error:', e);
+                container.innerHTML = `
+                    <div class="text-center py-10">
+                        <p class="text-red-400 mb-2">加载失败: ${e.message}</p>
+                        <p class="text-gray-500 text-sm">提示：如果数据库表不存在，请先执行 data_sql/add_commits_table.sql 创建表</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 渲染用户个人仪表板
+        function renderUserDashboard(stats, reposStats) {
+            const container = document.getElementById('user-dashboard-content');
+            if (!container) return;
+            
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- 贡献统计卡片 -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">拥有的仓库</div>
+                            <div class="text-2xl font-bold text-white">${stats.owned_repos}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">总提交数</div>
+                            <div class="text-2xl font-bold text-white">${stats.total_commits}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">创建的 Issues</div>
+                            <div class="text-2xl font-bold text-white">${stats.created_issues}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">创建的 PRs</div>
+                            <div class="text-2xl font-bold text-white">${stats.created_prs}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">星标的仓库</div>
+                            <div class="text-2xl font-bold text-white">${stats.starred_repos}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">关注者</div>
+                            <div class="text-2xl font-bold text-white">${stats.followers_count}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">关注的人</div>
+                            <div class="text-2xl font-bold text-white">${stats.following_count}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">协作者仓库</div>
+                            <div class="text-2xl font-bold text-white">${stats.collaborators_count}</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 仓库详细统计 -->
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-6">
+                        <h3 class="text-lg font-bold mb-4">仓库详细统计</h3>
+                        <div class="space-y-3">
+                            ${reposStats.length === 0 ? '<p class="text-gray-500 text-center py-4">暂无仓库</p>' : reposStats.map(repo => `
+                                <div class="bg-[#161b22] border border-[#30363d] rounded-lg p-4">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex-1">
+                                            <h4 class="font-bold text-blue-400 mb-2">${repo.repo_path}</h4>
+                                            <p class="text-sm text-gray-500 mb-3">${repo.description || '暂无描述'}</p>
+                                            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                                                <div>
+                                                    <span class="text-gray-500">⭐ 星标:</span>
+                                                    <span class="text-white ml-1">${repo.star_count}</span>
+                                                </div>
+                                                <div>
+                                                    <span class="text-gray-500">🐛 Issues:</span>
+                                                    <span class="text-white ml-1">${repo.open_issues}/${repo.total_issues}</span>
+                                                </div>
+                                                <div>
+                                                    <span class="text-gray-500">🔀 PRs:</span>
+                                                    <span class="text-white ml-1">${repo.open_prs}/${repo.total_prs}</span>
+                                                </div>
+                                                <div>
+                                                    <span class="text-gray-500">📝 提交:</span>
+                                                    <span class="text-white ml-1">${repo.commit_count}</span>
+                                                </div>
+                                                <div>
+                                                    <span class="text-gray-500">👥 协作者:</span>
+                                                    <span class="text-white ml-1">${repo.collaborators_count}</span>
+                                                </div>
+                                                <div>
+                                                    <span class="text-gray-500">可见性:</span>
+                                                    <span class="text-white ml-1">${repo.is_private ? '🔒 私有' : '🌐 公开'}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 加载我的仓库列表
+        async function loadMyRepos() {
+            const container = document.getElementById('my-repos-list');
+            if (!container) return;
+            
+            try {
+                const res = await labFetch('/lab/repos/');
+                if (!res.ok) {
+                    if (res.status === 401) {
+                        container.innerHTML = '<div class="text-center py-10 text-red-400">请先登录</div>';
+                        return;
+                    }
+                    throw new Error('Failed to load repositories');
+                }
+                
+                const repos = await res.json();
+                
+                if (repos.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-10 text-gray-500">
+                            <p class="text-lg mb-2">还没有仓库</p>
+                            <p class="text-sm text-gray-600">点击右上角"新建仓库"按钮创建你的第一个仓库</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = repos.map(repo => `
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4 hover:border-blue-500/50 transition-all">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <h3 class="font-bold text-blue-400 hover:underline cursor-pointer" onclick="openRepoDetail('${repo.repo_path}')">
+                                    ${repo.repo_path}
+                                </h3>
+                                <p class="text-sm text-gray-500 mt-1">${repo.description || '暂无描述'}</p>
+                                <div class="flex gap-4 mt-3 text-xs text-gray-600">
+                                    <span>${repo.is_private ? '🔒 私有' : '🌐 公开'}</span>
+                                    <span>🌿 ${repo.default_branch}</span>
+                                    <span>⭐ 0</span>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="editRepo('${repo.repo_path}')" class="px-3 py-1 bg-[#21262d] border border-[#30363d] rounded text-xs hover:bg-[#30363d] transition-all">
+                                    编辑
+                                </button>
+                                <button onclick="deleteRepo('${repo.repo_path}')" class="px-3 py-1 bg-red-900/20 border border-red-500/30 rounded text-xs hover:bg-red-900/30 text-red-400 transition-all">
+                                    删除
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Load repos error:', e);
+                container.innerHTML = '<div class="text-center py-10 text-red-400">加载失败: ' + e.message + '</div>';
+            }
+        }
+        
+        // 显示创建仓库模态框
+        function showCreateRepoModal() {
+            // 简单的 prompt 实现，后续可以改为更美观的模态框
+            const repoName = prompt('请输入仓库名称:');
+            if (!repoName || !repoName.trim()) return;
+            
+            const description = prompt('请输入仓库描述（可选）:') || '';
+            const isPrivate = confirm('是否设为私有仓库？\n点击"确定"为私有，点击"取消"为公开');
+            
+            createRepo(repoName.trim(), description, isPrivate);
+        }
+        
+        // 创建仓库
+        async function createRepo(repoName, description, isPrivate) {
+            try {
+                const res = await labFetch('/lab/repos/', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        repo_name: repoName,
+                        description: description || null,
+                        is_private: isPrivate,
+                        default_branch: 'main'
+                    })
+                });
+                
+                if (res.ok) {
+                    alert('仓库创建成功！');
+                    loadMyRepos();
+                } else {
+                    const data = await res.json();
+                    alert('创建失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('创建失败: ' + e.message);
+            }
+        }
+        
+        // 打开仓库详情
+        function openRepoDetail(repoPath) {
+            const [owner, repoName] = repoPath.split('/');
+            switchView('repo-detail');
+            loadRepoDetail(owner, repoName);
+        }
+        
+        // 编辑仓库
+        function editRepo(repoPath) {
+            const [owner, repoName] = repoPath.split('/');
+            showEditRepoModal(owner, repoName);
+        }
+        
+        // 加载仓库详情
+        async function loadRepoDetail(owner, repoName) {
+            try {
+                const [repoRes, issuesRes, commitsRes, collaboratorsRes] = await Promise.all([
+                    labFetch(`/lab/repos/${owner}/${repoName}`),
+                    labFetch(`/lab/repos/${owner}/${repoName}/issues?limit=10`).catch(() => null),
+                    labFetch(`/lab/repos/${owner}/${repoName}/commits?limit=10`).catch(() => null),
+                    labFetch(`/lab/repos/${owner}/${repoName}/collaborators`).catch(() => null)
+                ]);
+                
+                if (!repoRes.ok) {
+                    throw new Error('Failed to load repository');
+                }
+                
+                const repo = await repoRes.json();
+                const issues = issuesRes && issuesRes.ok ? await issuesRes.json() : [];
+                const commits = commitsRes && commitsRes.ok ? await commitsRes.json() : [];
+                const collaborators = collaboratorsRes && collaboratorsRes.ok ? await collaboratorsRes.json() : [];
+                
+                renderRepoDetail(repo, issues, commits, collaborators, owner, repoName);
+                
+                // 加载贡献者统计和活动时间线
+                loadRepoContributors(owner, repoName);
+                loadRepoActivity(owner, repoName);
+            } catch (e) {
+                console.error('Load repo detail error:', e);
+                alert('加载仓库详情失败: ' + e.message);
+            }
+        }
+        
+        // 加载仓库贡献者统计
+        async function loadRepoContributors(owner, repoName) {
+            const container = document.getElementById('contributors-stats-list');
+            if (!container) return;
+            
+            try {
+                const res = await labFetch(`/lab/repos/${owner}/${repoName}/contributors`);
+                if (!res.ok) throw new Error('Failed to load contributors');
+                
+                const contributors = await res.json();
+                
+                if (contributors.length === 0) {
+                    container.innerHTML = '<p class="text-gray-500 text-center py-8">暂无贡献者</p>';
+                    return;
+                }
+                
+                container.innerHTML = contributors.map(c => `
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-lg">
+                                    ${c.username.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <p class="font-bold text-white text-lg">${c.username}</p>
+                                    <p class="text-xs text-gray-500">总贡献: ${c.total_contributions}</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-6 text-sm">
+                                <div class="text-center">
+                                    <div class="text-gray-500">提交</div>
+                                    <div class="text-white font-bold">${c.commits_count}</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-gray-500">Issues</div>
+                                    <div class="text-white font-bold">${c.issues_count}</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-gray-500">PRs</div>
+                                    <div class="text-white font-bold">${c.prs_count}</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-gray-500">评论</div>
+                                    <div class="text-white font-bold">${c.comments_count}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Load contributors error:', e);
+                container.innerHTML = '<p class="text-red-400 text-center py-8">加载失败: ' + e.message + '</p>';
+            }
+        }
+        
+        // 加载仓库活动时间线
+        async function loadRepoActivity(owner, repoName) {
+            const container = document.getElementById('activity-timeline-list');
+            if (!container) return;
+            
+            try {
+                const res = await labFetch(`/lab/repos/${owner}/${repoName}/activity?limit=50`);
+                if (!res.ok) throw new Error('Failed to load activity');
+                
+                const activities = await res.json();
+                
+                if (activities.length === 0) {
+                    container.innerHTML = '<p class="text-gray-500 text-center py-8">暂无活动</p>';
+                    return;
+                }
+                
+                const getActivityIcon = (type) => {
+                    switch(type) {
+                        case 'commit': return '📝';
+                        case 'issue': return '🐛';
+                        case 'pr': return '🔀';
+                        case 'comment': return '💬';
+                        default: return '📌';
+                    }
+                };
+                
+                const getActivityColor = (type) => {
+                    switch(type) {
+                        case 'commit': return 'text-green-400';
+                        case 'issue': return 'text-yellow-400';
+                        case 'pr': return 'text-blue-400';
+                        case 'comment': return 'text-gray-400';
+                        default: return 'text-white';
+                    }
+                };
+                
+                container.innerHTML = activities.map(activity => `
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                        <div class="flex items-start gap-3">
+                            <div class="text-2xl">${getActivityIcon(activity.activity_type)}</div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="px-2 py-1 rounded text-xs bg-[#21262d] ${getActivityColor(activity.activity_type)}">
+                                        ${activity.activity_type.toUpperCase()}
+                                    </span>
+                                    <span class="text-sm text-gray-500">${activity.author || 'Unknown'}</span>
+                                </div>
+                                <p class="font-bold text-white">${activity.title || activity.message || 'No title'}</p>
+                                <p class="text-xs text-gray-500 mt-1">
+                                    ${new Date(activity.created_at).toLocaleString()}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Load activity error:', e);
+                container.innerHTML = '<p class="text-red-400 text-center py-8">加载失败: ' + e.message + '</p>';
+            }
+        }
+        
+        // 渲染仓库详情
+        function renderRepoDetail(repo, issues, commits, collaborators, owner, repoName) {
+            const container = document.getElementById('repo-detail-content');
+            if (!container) return;
+            
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- 仓库头部信息 -->
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h1 class="text-2xl font-bold text-white mb-2">${repo.repo_path}</h1>
+                                <p class="text-gray-400">${repo.description || '暂无描述'}</p>
+                                <div class="flex gap-4 mt-4 text-sm text-gray-500">
+                                    <span>${repo.is_private ? '🔒 私有' : '🌐 公开'}</span>
+                                    <span>🌿 ${repo.default_branch}</span>
+                                    <span>⭐ ${repo.star_count || 0}</span>
+                                    <span>🐛 ${repo.open_issues_count || 0} issues</span>
+                                    <span>🔀 ${repo.open_prs_count || 0} PRs</span>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="showEditRepoModal('${owner}', '${repoName}')" class="px-4 py-2 bg-[#21262d] border border-[#30363d] rounded-md text-sm hover:bg-[#30363d] transition-all">
+                                    编辑
+                                </button>
+                                <button onclick="showAddCollaboratorModal('${owner}', '${repoName}')" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-md text-sm transition-all">
+                                    + 邀请贡献者
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 标签页导航 -->
+                    <div class="flex gap-2 border-b border-[#30363d]">
+                        <button onclick="showRepoTab('commits')" class="repo-tab-btn px-4 py-2 text-sm font-medium border-b-2 border-blue-500 text-blue-400">
+                            提交记录
+                        </button>
+                        <button onclick="showRepoTab('issues')" class="repo-tab-btn px-4 py-2 text-sm font-medium text-gray-400 hover:text-white transition-all">
+                            Issues
+                        </button>
+                        <button onclick="showRepoTab('contributors')" class="repo-tab-btn px-4 py-2 text-sm font-medium text-gray-400 hover:text-white transition-all">
+                            贡献者
+                        </button>
+                        <button onclick="showRepoTab('activity')" class="repo-tab-btn px-4 py-2 text-sm font-medium text-gray-400 hover:text-white transition-all">
+                            活动时间线
+                        </button>
+                        <button onclick="showRepoTab('collaborators')" class="repo-tab-btn px-4 py-2 text-sm font-medium text-gray-400 hover:text-white transition-all">
+                            协作者管理
+                        </button>
+                    </div>
+                    
+                    <!-- 提交记录标签页 -->
+                    <div id="repo-tab-commits" class="repo-tab-content">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold">提交记录</h3>
+                            <button onclick="showCreateCommitModal('${owner}', '${repoName}')" class="px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded-md text-sm transition-all">
+                                + 新建提交（上传代码）
+                            </button>
+                        </div>
+                        <div id="commits-list" class="space-y-3">
+                            ${commits.length === 0 ? '<p class="text-gray-500 text-center py-8">暂无提交记录</p>' : commits.map(c => `
+                                <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-xs">
+                                            ${c.author ? c.author.charAt(0).toUpperCase() : '?'}
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="font-bold text-white">${c.message}</p>
+                                            <p class="text-xs text-gray-500 mt-1">
+                                                ${c.author} committed ${new Date(c.created_at).toLocaleString()}
+                                            </p>
+                                            <p class="text-xs text-gray-600 font-mono mt-1">${c.commit_sha.substring(0, 7)}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <!-- Issues 标签页 -->
+                    <div id="repo-tab-issues" class="repo-tab-content hidden">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold">Issues</h3>
+                            <button onclick="showCreateIssueModal('${owner}', '${repoName}')" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-md text-sm transition-all">
+                                + 新建 Issue
+                            </button>
+                        </div>
+                        <div id="issues-list" class="space-y-3">
+                            ${issues.length === 0 ? '<p class="text-gray-500 text-center py-8">暂无 Issues</p>' : issues.map(i => `
+                                <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4 hover:border-blue-500/50 transition-all cursor-pointer" onclick="openIssueDetail('${owner}', '${repoName}', ${i.issue_number})">
+                                    <div class="flex items-start gap-3">
+                                        <span class="px-2 py-1 rounded text-xs ${i.status === 'open' ? 'bg-green-900/20 text-green-400 border border-green-500/30' : 'bg-gray-900/20 text-gray-400 border border-gray-500/30'}">
+                                            ${i.status === 'open' ? 'Open' : 'Closed'}
+                                        </span>
+                                        <div class="flex-1">
+                                            <p class="font-bold text-white">#${i.issue_number} ${i.title}</p>
+                                            <p class="text-xs text-gray-500 mt-1">
+                                                ${i.author} opened ${new Date(i.created_at).toLocaleString()}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <!-- 贡献者分析标签页 -->
+                    <div id="repo-tab-contributors" class="repo-tab-content hidden">
+                        <div class="mb-4">
+                            <h3 class="text-lg font-bold mb-4">贡献者分析</h3>
+                            <div id="contributors-stats-list" class="space-y-3">
+                                <div class="text-center py-10 text-gray-500 animate-pulse">正在加载贡献者数据...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 活动时间线标签页 -->
+                    <div id="repo-tab-activity" class="repo-tab-content hidden">
+                        <div class="mb-4">
+                            <h3 class="text-lg font-bold mb-4">活动时间线</h3>
+                            <div id="activity-timeline-list" class="space-y-3">
+                                <div class="text-center py-10 text-gray-500 animate-pulse">正在加载活动数据...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 协作者管理标签页 -->
+                    <div id="repo-tab-collaborators" class="repo-tab-content hidden">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold">协作者管理</h3>
+                        </div>
+                        <div id="collaborators-list" class="space-y-3">
+                            ${collaborators.length === 0 ? '<p class="text-gray-500 text-center py-8">暂无协作者</p>' : collaborators.map(c => `
+                                <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4 flex justify-between items-center">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold">
+                                            ${c.username.charAt(0).toUpperCase()}
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-white">${c.username}</p>
+                                            <p class="text-xs text-gray-500">权限: ${c.permission}</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="removeCollaborator('${owner}', '${repoName}', '${c.username}')" class="px-3 py-1 bg-red-900/20 border border-red-500/30 rounded text-xs text-red-400 hover:bg-red-900/30 transition-all">
+                                        移除
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 标签页切换
+        function showRepoTab(tabName) {
+            document.querySelectorAll('.repo-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.repo-tab-btn').forEach(el => {
+                el.classList.remove('border-b-2', 'border-blue-500', 'text-blue-400');
+                el.classList.add('text-gray-400');
+            });
+            
+            document.getElementById(`repo-tab-${tabName}`).classList.remove('hidden');
+            // 找到对应的按钮并高亮
+            const activeBtn = document.querySelector(`button[onclick="showRepoTab('${tabName}')"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('border-b-2', 'border-blue-500', 'text-blue-400');
+                activeBtn.classList.remove('text-gray-400');
+            }
+        }
+        
+        // 显示编辑仓库模态框
+        async function showEditRepoModal(owner, repoName) {
+            try {
+                const res = await labFetch(`/lab/repos/${owner}/${repoName}`);
+                if (!res.ok) throw new Error('Failed to load repository');
+                const repo = await res.json();
+                
+                const description = prompt('请输入仓库描述:', repo.description || '');
+                if (description === null) return; // 用户取消
+                
+                const isPrivate = confirm('是否设为私有仓库？\n点击"确定"为私有，点击"取消"为公开');
+                
+                const updateRes = await labFetch(`/lab/repos/${owner}/${repoName}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        description: description || null,
+                        is_private: isPrivate
+                    })
+                });
+                
+                if (updateRes.ok) {
+                    alert('仓库更新成功！');
+                    if (document.getElementById('repo-detail-content')) {
+                        loadRepoDetail(owner, repoName);
+                    } else {
+                        loadMyRepos();
+                    }
+                } else {
+                    const data = await updateRes.json();
+                    alert('更新失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('更新失败: ' + e.message);
+            }
+        }
+        
+        // 显示添加贡献者模态框
+        function showAddCollaboratorModal(owner, repoName) {
+            const username = prompt('请输入要邀请的用户名:');
+            if (!username || !username.trim()) return;
+            
+            const permission = prompt('请输入权限 (read/write/admin):', 'read');
+            if (!permission) return;
+            
+            addCollaborator(owner, repoName, username.trim(), permission);
+        }
+        
+        // 添加贡献者
+        async function addCollaborator(owner, repoName, username, permission) {
+            try {
+                const res = await labFetch(`/lab/repos/${owner}/${repoName}/collaborators`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        username: username,
+                        permission: permission
+                    })
+                });
+                
+                if (res.ok) {
+                    alert('贡献者添加成功！');
+                    loadRepoDetail(owner, repoName);
+                } else {
+                    const data = await res.json();
+                    alert('添加失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('添加失败: ' + e.message);
+            }
+        }
+        
+        // 移除贡献者
+        async function removeCollaborator(owner, repoName, username) {
+            if (!confirm(`确定要移除贡献者 "${username}" 吗？`)) return;
+            
+            try {
+                const res = await labFetch(`/lab/repos/${owner}/${repoName}/collaborators/${username}`, {
+                    method: 'DELETE'
+                });
+                
+                if (res.ok || res.status === 204) {
+                    alert('贡献者已移除');
+                    loadRepoDetail(owner, repoName);
+                } else {
+                    const data = await res.json();
+                    alert('移除失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('移除失败: ' + e.message);
+            }
+        }
+        
+        // 显示创建 Issue 模态框
+        function showCreateIssueModal(owner, repoName) {
+            const title = prompt('请输入 Issue 标题:');
+            if (!title || !title.trim()) return;
+            
+            const body = prompt('请输入 Issue 描述（可选）:') || '';
+            
+            createIssue(owner, repoName, title.trim(), body);
+        }
+        
+        // 创建 Issue
+        async function createIssue(owner, repoName, title, body) {
+            try {
+                const res = await labFetch(`/lab/repos/${owner}/${repoName}/issues`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        title: title,
+                        body: body || null
+                    })
+                });
+                
+                if (res.ok) {
+                    alert('Issue 创建成功！');
+                    loadRepoDetail(owner, repoName);
+                    showRepoTab('issues');
+                } else {
+                    const data = await res.json();
+                    alert('创建失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('创建失败: ' + e.message);
+            }
+        }
+        
+        // 打开 Issue 详情
+        function openIssueDetail(owner, repoName, issueNumber) {
+            alert(`Issue #${issueNumber} 详情\n（详细页面待实现）`);
+        }
+        
+        // 显示创建提交模态框
+        function showCreateCommitModal(owner, repoName) {
+            const branchName = prompt('请输入分支名:', 'main');
+            if (!branchName || !branchName.trim()) return;
+            
+            const message = prompt('请输入提交信息:');
+            if (!message || !message.trim()) return;
+            
+            // 简化版：只上传一个文件
+            const filePath = prompt('请输入文件路径（如: src/main.py）:');
+            if (!filePath || !filePath.trim()) return;
+            
+            const fileContent = prompt('请输入文件内容:');
+            if (fileContent === null) return;
+            
+            createCommit(owner, repoName, branchName.trim(), message.trim(), filePath.trim(), fileContent);
+        }
+        
+        // 创建提交
+        async function createCommit(owner, repoName, branchName, message, filePath, fileContent) {
+            try {
+                const res = await labFetch(`/lab/repos/${owner}/${repoName}/commits`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        branch_name: branchName,
+                        message: message,
+                        files: [{
+                            file_path: filePath,
+                            change_type: fileContent ? 'added' : 'deleted',
+                            file_content: fileContent || null
+                        }]
+                    })
+                });
+                
+                if (res.ok) {
+                    alert('提交创建成功！');
+                    loadRepoDetail(owner, repoName);
+                    showRepoTab('commits');
+                } else {
+                    const data = await res.json();
+                    alert('创建失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('创建失败: ' + e.message);
+            }
+        }
+        
+        // 删除仓库
+        async function deleteRepo(repoPath) {
+            if (!confirm(`确定要删除仓库 "${repoPath}" 吗？\n此操作不可恢复！`)) return;
+            
+            try {
+                const [owner, repoName] = repoPath.split('/');
+                const res = await labFetch(`/lab/repos/${owner}/${repoName}`, {
+                    method: 'DELETE'
+                });
+                
+                if (res.ok || res.status === 204) {
+                    alert('仓库已删除');
+                    loadMyRepos();
+                } else {
+                    const data = await res.json();
+                    alert('删除失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('删除失败: ' + e.message);
+            }
+        }
+        
+        // 首次加载
+        window.onload = () => {
+            // 优先执行：检查登录状态
+            updateUIState();
+            initCharts();
+            loadRankData();
+            initTopicChart();
+            initTableList(); 
+    
+            // 如果当前是在数据详情页，默认加载第一个表
+            if (document.getElementById('nav-table-details').classList.contains('nav-active')) {
+                loadTableRawData();
+            }
+        };
+        
+        // ========== 组织管理相关函数 ==========
+        
+        // 加载我的组织列表
+        async function loadMyOrgs() {
+            const container = document.getElementById('my-orgs-list');
+            if (!container) return;
+            
+            // 显示加载状态
+            container.innerHTML = '<div class="text-center py-10 text-gray-500 animate-pulse">正在加载组织列表...</div>';
+            
+            try {
+                const res = await labFetch('/lab/orgs/');
+                if (!res.ok) {
+                    if (res.status === 401) {
+                        container.innerHTML = '<div class="text-center py-10 text-red-400">请先登录</div>';
+                        return;
+                    }
+                    if (res.status === 403) {
+                        const data = await res.json().catch(() => ({}));
+                        container.innerHTML = `<div class="text-center py-10 text-red-400">权限不足: ${data.detail || '只有 organization 角色可以查看组织'}</div>`;
+                        return;
+                    }
+                    const errorData = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
+                    throw new Error(errorData.detail || `HTTP ${res.status}: ${res.statusText}`);
+                }
+                
+                const orgs = await res.json();
+                
+                if (!orgs || orgs.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-10 text-gray-500">
+                            <p class="text-lg mb-2">还没有组织</p>
+                            <p class="text-sm text-gray-600">点击右上角"新建组织"按钮创建你的第一个组织</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = orgs.map(org => `
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4 hover:border-blue-500/50 transition-all">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <h3 class="font-bold text-blue-400 hover:underline cursor-pointer" onclick="openOrgDetail('${org.org_name}')">
+                                    ${org.org_name}
+                                </h3>
+                                <p class="text-sm text-gray-500 mt-1">${org.description || '暂无描述'}</p>
+                                <p class="text-xs text-gray-600 mt-2">所有者: ${org.owner_user}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="openOrgDetail('${org.org_name}')" class="px-3 py-1 bg-[#21262d] border border-[#30363d] rounded text-xs hover:bg-[#30363d] transition-all">
+                                    管理
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Load orgs error:', e);
+                container.innerHTML = `<div class="text-center py-10 text-red-400">
+                    <p class="font-bold mb-2">加载失败</p>
+                    <p class="text-sm">${e.message}</p>
+                    <p class="text-xs text-gray-600 mt-2">请检查网络连接或联系管理员</p>
+                </div>`;
+            }
+        }
+        
+        // 显示创建组织模态框
+        function showCreateOrgModal() {
+            const orgName = prompt('请输入组织名称:');
+            if (!orgName || !orgName.trim()) return;
+            
+            const description = prompt('请输入组织描述（可选）:') || '';
+            
+            createOrg(orgName.trim(), description);
+        }
+        
+        // 创建组织
+        async function createOrg(orgName, description) {
+            try {
+                const res = await labFetch('/lab/orgs/', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        org_name: orgName,
+                        description: description || null
+                    })
+                });
+                
+                if (res.ok) {
+                    alert('组织创建成功！');
+                    loadMyOrgs();
+                } else {
+                    const data = await res.json();
+                    alert('创建失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('创建失败: ' + e.message);
+            }
+        }
+        
+        // 当前查看的组织名称（全局变量）
+        let currentOrgName = null;
+        
+        // 打开组织详情
+        function openOrgDetail(orgName) {
+            currentOrgName = orgName;
+            switchView('org-detail');
+            loadOrgDetail(orgName);
+        }
+        
+        // 加载组织详情
+        async function loadOrgDetail(orgName) {
+            const container = document.getElementById('org-detail-content');
+            const title = document.getElementById('org-detail-title');
+            if (!container || !title) return;
+            
+            title.textContent = orgName;
+            container.innerHTML = '<div class="text-center py-10 text-gray-500 animate-pulse">正在加载组织详情...</div>';
+            
+            try {
+                const [orgRes, membersRes, teamsRes] = await Promise.all([
+                    labFetch(`/lab/orgs/${orgName}`).catch(() => null),
+                    labFetch(`/lab/orgs/${orgName}/members`).catch(() => null),
+                    labFetch(`/lab/orgs/${orgName}/teams`).catch(() => null)
+                ]);
+                
+                let org = null;
+                let members = [];
+                let teams = [];
+                
+                if (orgRes && orgRes.ok) {
+                    org = await orgRes.json();
+                }
+                
+                if (membersRes && membersRes.ok) {
+                    members = await membersRes.json();
+                }
+                
+                if (teamsRes && teamsRes.ok) {
+                    teams = await teamsRes.json();
+                }
+                
+                renderOrgDetail(org, members, teams);
+            } catch (e) {
+                console.error('Load org detail error:', e);
+                container.innerHTML = `<div class="text-center py-10 text-red-400">加载失败: ${e.message}</div>`;
+            }
+        }
+        
+        // 渲染组织详情
+        function renderOrgDetail(org, members, teams) {
+            const container = document.getElementById('org-detail-content');
+            if (!container) return;
+            
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- 组织基本信息 -->
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-6">
+                        <h3 class="text-lg font-bold mb-4">组织信息</h3>
+                        <div class="space-y-3">
+                            <div>
+                                <span class="text-sm text-gray-500">组织名称：</span>
+                                <span class="text-white font-bold">${org ? org.org_name : 'N/A'}</span>
+                            </div>
+                            <div>
+                                <span class="text-sm text-gray-500">所有者：</span>
+                                <span class="text-white">${org ? org.owner_user : 'N/A'}</span>
+                            </div>
+                            <div>
+                                <span class="text-sm text-gray-500">描述：</span>
+                                <span class="text-white">${org ? (org.description || '暂无描述') : 'N/A'}</span>
+                            </div>
+                            ${org && org.billing_email ? `
+                            <div>
+                                <span class="text-sm text-gray-500">Billing Email：</span>
+                                <span class="text-white">${org.billing_email}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <!-- 组织成员管理 -->
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold">组织成员 (${members.length})</h3>
+                            <button onclick="showAddMemberModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-all text-sm">
+                                + 添加成员
+                            </button>
+                        </div>
+                        <div class="space-y-3" id="org-members-list">
+                            ${members.length === 0 ? '<p class="text-gray-500 text-center py-4">暂无成员</p>' : members.map(m => `
+                                <div class="bg-[#161b22] border border-[#30363d] rounded-lg p-4 flex justify-between items-center">
+                                    <div>
+                                        <p class="font-bold text-white">${m.username}</p>
+                                        <p class="text-xs text-gray-500 mt-1">角色: ${m.role}</p>
+                                    </div>
+                                    ${m.role !== 'owner' ? `
+                                    <button onclick="removeOrgMember('${m.username}')" class="px-3 py-1 bg-red-600/20 border border-red-600/50 text-red-400 rounded text-xs hover:bg-red-600/30 transition-all">
+                                        移除
+                                    </button>
+                                    ` : '<span class="text-xs text-gray-500">所有者</span>'}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <!-- 团队管理 -->
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold">团队 (${teams.length})</h3>
+                            <button onclick="showCreateTeamModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-all text-sm">
+                                + 创建团队
+                            </button>
+                        </div>
+                        <div class="space-y-3" id="org-teams-list">
+                            ${teams.length === 0 ? '<p class="text-gray-500 text-center py-4">暂无团队</p>' : teams.map(t => `
+                                <div class="bg-[#161b22] border border-[#30363d] rounded-lg p-4">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div class="flex-1">
+                                            <h4 class="font-bold text-white">${t.team_name}</h4>
+                                            <p class="text-xs text-gray-500 mt-1">${t.description || '暂无描述'}</p>
+                                        </div>
+                                        <button onclick="loadTeamMembers('${t.team_name}')" class="px-3 py-1 bg-[#21262d] border border-[#30363d] rounded text-xs hover:bg-[#30363d] transition-all">
+                                            管理成员
+                                        </button>
+                                    </div>
+                                    <div id="team-${t.team_name}-members" class="mt-3 space-y-2">
+                                        <div class="text-xs text-gray-500 animate-pulse">点击"管理成员"查看团队成员</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 显示添加成员模态框
+        function showAddMemberModal() {
+            const username = prompt('请输入要添加的用户名:');
+            if (!username || !username.trim()) return;
+            
+            const role = prompt('请输入成员角色 (member/admin/owner):', 'member');
+            if (!role) return;
+            
+            addOrgMember(username.trim(), role.trim().toLowerCase());
+        }
+        
+        // 添加组织成员
+        async function addOrgMember(username, role) {
+            try {
+                const res = await labFetch(`/lab/orgs/${currentOrgName}/members`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        username: username,
+                        role: role
+                    })
+                });
+                
+                if (res.ok) {
+                    alert('成员添加成功！');
+                    loadOrgDetail(currentOrgName);
+                } else {
+                    const data = await res.json();
+                    alert('添加失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('添加失败: ' + e.message);
+            }
+        }
+        
+        // 移除组织成员
+        async function removeOrgMember(username) {
+            if (!confirm(`确定要移除成员 "${username}" 吗？`)) return;
+            
+            try {
+                const res = await labFetch(`/lab/orgs/${currentOrgName}/members/${username}`, {
+                    method: 'DELETE'
+                });
+                
+                if (res.ok || res.status === 204) {
+                    alert('成员已移除');
+                    loadOrgDetail(currentOrgName);
+                } else {
+                    const data = await res.json();
+                    alert('移除失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('移除失败: ' + e.message);
+            }
+        }
+        
+        // 显示创建团队模态框
+        function showCreateTeamModal() {
+            const teamName = prompt('请输入团队名称:');
+            if (!teamName || !teamName.trim()) return;
+            
+            const description = prompt('请输入团队描述（可选）:') || '';
+            
+            createTeam(teamName.trim(), description);
+        }
+        
+        // 创建团队
+        async function createTeam(teamName, description) {
+            try {
+                const res = await labFetch(`/lab/orgs/${currentOrgName}/teams`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        team_name: teamName,
+                        description: description || null
+                    })
+                });
+                
+                if (res.ok) {
+                    alert('团队创建成功！');
+                    loadOrgDetail(currentOrgName);
+                } else {
+                    const data = await res.json();
+                    alert('创建失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('创建失败: ' + e.message);
+            }
+        }
+        
+        // 加载团队成员
+        async function loadTeamMembers(teamName) {
+            const container = document.getElementById(`team-${teamName}-members`);
+            if (!container) return;
+            
+            try {
+                const res = await labFetch(`/lab/orgs/${currentOrgName}/teams/${teamName}/members`);
+                if (!res.ok) {
+                    throw new Error('Failed to load team members');
+                }
+                
+                const members = await res.json();
+                
+                container.innerHTML = members.length === 0 
+                    ? '<div class="text-xs text-gray-500">暂无成员</div>'
+                    : `
+                        <div class="space-y-2">
+                            ${members.map(m => `
+                                <div class="flex justify-between items-center bg-[#0d1117] border border-[#30363d] rounded p-2">
+                                    <span class="text-xs text-white">${m.username}</span>
+                                    <button onclick="removeTeamMember('${teamName}', '${m.username}')" class="px-2 py-1 bg-red-600/20 border border-red-600/50 text-red-400 rounded text-[10px] hover:bg-red-600/30 transition-all">
+                                        移除
+                                    </button>
+                                </div>
+                            `).join('')}
+                            <button onclick="showAddTeamMemberModal('${teamName}')" class="w-full px-3 py-2 bg-[#21262d] border border-[#30363d] rounded text-xs hover:bg-[#30363d] transition-all text-center">
+                                + 添加成员
+                            </button>
+                        </div>
+                    `;
+            } catch (e) {
+                console.error('Load team members error:', e);
+                container.innerHTML = '<div class="text-xs text-red-400">加载失败</div>';
+            }
+        }
+        
+        // 显示添加团队成员模态框
+        function showAddTeamMemberModal(teamName) {
+            const username = prompt('请输入要添加的用户名:');
+            if (!username || !username.trim()) return;
+            
+            addTeamMember(teamName, username.trim());
+        }
+        
+        // 添加团队成员
+        async function addTeamMember(teamName, username) {
+            try {
+                const res = await labFetch(`/lab/orgs/${currentOrgName}/teams/${teamName}/members`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        username: username
+                    })
+                });
+                
+                if (res.ok) {
+                    alert('成员添加成功！');
+                    loadTeamMembers(teamName);
+                } else {
+                    const data = await res.json();
+                    alert('添加失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('添加失败: ' + e.message);
+            }
+        }
+        
+        // 移除团队成员
+        async function removeTeamMember(teamName, username) {
+            if (!confirm(`确定要移除团队成员 "${username}" 吗？`)) return;
+            
+            try {
+                const res = await labFetch(`/lab/orgs/${currentOrgName}/teams/${teamName}/members/${username}`, {
+                    method: 'DELETE'
+                });
+                
+                if (res.ok || res.status === 204) {
+                    alert('成员已移除');
+                    loadTeamMembers(teamName);
+                } else {
+                    const data = await res.json();
+                    alert('移除失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('移除失败: ' + e.message);
+            }
+        }
+        
+        // 显示编辑组织模态框
+        function showEditOrgModal() {
+            const description = prompt('请输入组织描述（可选）:', '');
+            if (description === null) return; // 用户取消
+            
+            const billingEmail = prompt('请输入 Billing Email（可选）:', '');
+            if (billingEmail === null) return; // 用户取消
+            
+            updateOrg(description || null, billingEmail || null);
+        }
+        
+        // 更新组织信息
+        async function updateOrg(description, billingEmail) {
+            try {
+                const res = await labFetch(`/lab/orgs/${currentOrgName}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        description: description,
+                        billing_email: billingEmail
+                    })
+                });
+                
+                if (res.ok) {
+                    alert('组织信息更新成功！');
+                    loadOrgDetail(currentOrgName);
+                } else {
+                    const data = await res.json();
+                    alert('更新失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (e) {
+                alert('更新失败: ' + e.message);
+            }
+        }
+        
+        // ========== 管理员面板相关函数 ==========
+        
+        // 加载管理员面板
+        async function loadAdminPanel() {
+            const container = document.getElementById('admin-panel-content');
+            if (!container) return;
+            
+            // 显示加载状态
+            container.innerHTML = '<div class="text-center py-10 text-gray-500 animate-pulse">正在加载管理员面板数据...</div>';
+            
+            try {
+                const [systemStatsRes, usersRes, orgsRes, auditLogsRes, securityRes] = await Promise.all([
+                    labFetch('/lab/admin/system/stats').catch(e => {
+                        console.error('Failed to load system stats:', e);
+                        return null;
+                    }),
+                    labFetch('/lab/admin/users?limit=100').catch(e => {
+                        console.error('Failed to load users:', e);
+                        return null;
+                    }),
+                    labFetch('/lab/admin/organizations').catch(e => {
+                        console.error('Failed to load organizations:', e);
+                        return null;
+                    }),
+                    labFetch('/lab/admin/audit-logs?limit=50').catch(e => {
+                        console.error('Failed to load audit logs:', e);
+                        return null;
+                    }),
+                    labFetch('/lab/admin/security/info').catch(e => {
+                        console.error('Failed to load security info:', e);
+                        return null;
+                    })
+                ]);
+                
+                let systemStats = null;
+                let users = [];
+                let orgs = [];
+                let auditLogs = [];
+                let securityInfo = null;
+                
+                if (systemStatsRes && systemStatsRes.ok) {
+                    systemStats = await systemStatsRes.json();
+                    console.log('System stats loaded:', systemStats);
+                } else if (systemStatsRes) {
+                    const errorData = await systemStatsRes.json().catch(() => ({}));
+                    console.error('System stats error:', systemStatsRes.status, errorData);
+                }
+                
+                if (usersRes && usersRes.ok) {
+                    users = await usersRes.json();
+                    console.log('Users loaded:', users.length);
+                } else if (usersRes) {
+                    const errorData = await usersRes.json().catch(() => ({}));
+                    console.error('Users error:', usersRes.status, errorData);
+                }
+                
+                if (orgsRes && orgsRes.ok) {
+                    orgs = await orgsRes.json();
+                    console.log('Organizations loaded:', orgs.length);
+                } else if (orgsRes) {
+                    const errorData = await orgsRes.json().catch(() => ({}));
+                    console.error('Organizations error:', orgsRes.status, errorData);
+                }
+                
+                if (auditLogsRes && auditLogsRes.ok) {
+                    auditLogs = await auditLogsRes.json();
+                    console.log('Audit logs loaded:', auditLogs.length);
+                } else if (auditLogsRes) {
+                    const errorData = await auditLogsRes.json().catch(() => ({}));
+                    console.error('Audit logs error:', auditLogsRes.status, errorData);
+                }
+                
+                if (securityRes && securityRes.ok) {
+                    securityInfo = await securityRes.json();
+                    console.log('Security info loaded:', securityInfo);
+                } else if (securityRes) {
+                    const errorData = await securityRes.json().catch(() => ({}));
+                    console.error('Security info error:', securityRes.status, errorData);
+                }
+                
+                renderAdminPanel(systemStats, users, orgs, auditLogs, securityInfo);
+            } catch (e) {
+                console.error('Load admin panel error:', e);
+                container.innerHTML = `<div class="text-center py-10 text-red-400">
+                    <p class="font-bold mb-2">加载失败</p>
+                    <p class="text-sm">${e.message}</p>
+                    <p class="text-xs text-gray-600 mt-2">请检查浏览器控制台查看详细错误信息</p>
+                </div>`;
+            }
+        }
+        
+        // 渲染管理员面板
+        function renderAdminPanel(systemStats, users, orgs, auditLogs, securityInfo) {
+            const container = document.getElementById('admin-panel-content');
+            if (!container) return;
+            
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- 系统统计卡片 -->
+                    ${systemStats ? `
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">总用户数</div>
+                            <div class="text-2xl font-bold text-white">${systemStats.total_users}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">总仓库数</div>
+                            <div class="text-2xl font-bold text-white">${systemStats.total_repos}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">总提交数</div>
+                            <div class="text-2xl font-bold text-white">${systemStats.total_commits}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">总组织数</div>
+                            <div class="text-2xl font-bold text-white">${systemStats.total_orgs}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">总 Issues</div>
+                            <div class="text-2xl font-bold text-white">${systemStats.total_issues}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">总 PRs</div>
+                            <div class="text-2xl font-bold text-white">${systemStats.total_prs}</div>
+                        </div>
+                        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-4">
+                            <div class="text-sm text-gray-500 mb-1">今日活跃用户</div>
+                            <div class="text-2xl font-bold text-white">${systemStats.active_users_today}</div>
+                        </div>
+                    </div>
+                    ` : ''}
+                    
+                    <!-- 用户管理 -->
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold">用户管理</h3>
+                            <span class="text-xs text-gray-500">共 ${users.length} 个用户</span>
+                        </div>
+                        <div class="space-y-3">
+                            ${users.length === 0 ? '<p class="text-gray-500 text-center py-4">暂无用户数据</p>' : users.map(u => `
+                                <div class="bg-[#161b22] border border-[#30363d] rounded-lg p-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <p class="font-bold text-white">${u.username}</p>
+                                            <p class="text-xs text-gray-500 mt-1">Email: ${u.email}</p>
+                                            <p class="text-xs text-gray-500">角色: ${u.role} | 类型: ${u.user_type}</p>
+                                            <div class="flex gap-4 mt-2 text-xs text-gray-600">
+                                                <span>仓库: ${u.owned_repos}</span>
+                                                <span>提交: ${u.total_commits}</span>
+                                                <span>Issues: ${u.created_issues}</span>
+                                                <span>PRs: ${u.created_prs}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <!-- 组织管理 -->
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold">组织管理</h3>
+                            <span class="text-xs text-gray-500">共 ${orgs.length} 个组织</span>
+                        </div>
+                        <div class="space-y-3">
+                            ${orgs.length === 0 ? '<p class="text-gray-500 text-center py-4">暂无组织数据</p>' : orgs.map(o => `
+                                <div class="bg-[#161b22] border border-[#30363d] rounded-lg p-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <p class="font-bold text-white">${o.org_name}</p>
+                                            <p class="text-xs text-gray-500 mt-1">所有者: ${o.owner_user}</p>
+                                            <p class="text-xs text-gray-500">Billing Email: ${o.billing_email || 'N/A'}</p>
+                                            <div class="flex gap-4 mt-2 text-xs text-gray-600">
+                                                <span>成员: ${o.members_count}</span>
+                                                <span>团队: ${o.teams_count}</span>
+                                                <span>仓库: ${o.repos_count}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <!-- 安全审计 -->
+                    ${securityInfo ? `
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-6">
+                        <h3 class="text-lg font-bold mb-4">安全审计</h3>
+                        <div class="grid grid-cols-3 gap-4 mb-4">
+                            <div class="bg-[#161b22] border border-[#30363d] rounded-lg p-4">
+                                <div class="text-sm text-gray-500 mb-1">SSH 密钥</div>
+                                <div class="text-xl font-bold text-white">${securityInfo.total_ssh_keys}</div>
+                            </div>
+                            <div class="bg-[#161b22] border border-[#30363d] rounded-lg p-4">
+                                <div class="text-sm text-gray-500 mb-1">仓库密钥</div>
+                                <div class="text-xl font-bold text-white">${securityInfo.total_repo_secrets}</div>
+                            </div>
+                            <div class="bg-[#161b22] border border-[#30363d] rounded-lg p-4">
+                                <div class="text-sm text-gray-500 mb-1">Webhooks</div>
+                                <div class="text-xl font-bold text-white">${securityInfo.total_webhooks}</div>
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+                    
+                    <!-- 审计日志 -->
+                    <div class="bg-[#0d1117] border border-[#30363d] rounded-lg p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold">审计日志</h3>
+                            <span class="text-xs text-gray-500">最近 ${auditLogs.length} 条</span>
+                        </div>
+                        <div class="space-y-2">
+                            ${auditLogs.length === 0 ? '<p class="text-gray-500 text-center py-4">暂无日志数据</p>' : auditLogs.map(log => `
+                                <div class="bg-[#161b22] border border-[#30363d] rounded-lg p-3 text-xs">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-400">${log.operator}</span>
+                                        <span class="text-blue-400">${log.action}</span>
+                                        <span class="text-gray-500">${log.target}</span>
+                                        <span class="text-gray-600">${new Date(log.created_at).toLocaleString()}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pymysql
+pydantic-settings
+python-jose[cryptography]
+bcrypt
+pandas
+numpy
+python-dotenv

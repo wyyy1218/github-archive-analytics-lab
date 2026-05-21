@@ -1,0 +1,1053 @@
+﻿github_issue_id,repo_id,number,title,body,state,user_id,user_login,created_at,updated_at,closed_at,comments,is_pr
+3728332882,622424201,235,高性能图像生成模型Z-Image,"Z-Image是阿里巴巴通义实验室（Tongyi Lab）于近期开源的一款高性能图像生成模型。
+**工具名称和链接：**
+*   **Hugging Face 模型页:** https://huggingface.co/Tongyi-MAI/Z-Image-Turbo
+*   **魔搭社区 (ModelScope):** https://modelscope.cn/models/Tongyi-MAI/Z-Image-Turbo
+*   **官方 GitHub 仓库:** https://github.com/Tongyi-MAI/Z-Image
+
+---
+
+**核心功能：**
+1.  **极速生成：** 仅需 **8 步**（NFEs）推理即可生成高质量图像，在企业级 GPU（如 H800）上可实现亚秒级（<1秒）响应。
+2.  **双语文本渲染：** 能够精准渲染复杂的中英文混合文本（如海报标题、招牌、排版），解决了传统模型常出现的字符扭曲或乱码问题。
+3.  **高保真写实：** 擅长生成照片级写实图像，对光影、材质（如金属、织物）的细节表现力强。
+4.  **智能提示词理解：** 内置 **Prompt Enhancer**，能理解深层语义（如古诗意境），无需用户写出极其复杂的提示词。
+
+---
+
+**与同类工具的主要差异：**
+*   **速度 vs 质量的平衡：** 相比 Stable Diffusion 系列或 SD3/FLUX 等模型通常需要 20-30 步才能收敛，Z-Image-Turbo 仅需 8 步即可达到甚至超越同级模型的质量，速度提升显著。
+*   **中文支持更友好：** 相比许多海外开源模型（如 Flux、SD3）在中文渲染上的“玄学”表现，Z-Image-Turbo 对中文语境和排版有更好的原生支持。
+*   **硬件门槛更低：** 相比同性能级别的大模型，它对消费级显卡更友好，**16GB 显存**（如 RTX 4090/4080）即可流畅运行 1024 分辨率，甚至有优化版本支持低至 6GB 显存的设备。
+
+---
+
+**主要面向的使用群体：**
+*   **开发者与程序员：** 可基于 Apache-2.0 协议进行二次开发、部署私有 API。
+*   **设计师：** 需要快速生成写实素材、海报排版、电商主图的设计师。
+*   **企业用户：** 需要低成本、高并发图像生成服务的 SaaS 平台或企业。
+*   **普通 AI 爱好者：** 拥有中高端消费级显卡，希望在本地快速体验最新 SOTA（最先进）模型的用户。
+
+---
+
+**入门介绍：**
+*   **官方文档与代码：** GitHub 仓库中提供了详细的 `README` 和 `Z_Image_Report.pdf` 技术报告。
+*   **在线体验：** 可以直接在 Hugging Face Spaces 或 魔搭社区的在线 Demo 中试用，无需配置环境。
+
+---
+
+**付费情况：**
+*   **开源免费：** 模型权重完全开源，**免费下载**，支持**免费商用**（Apache-2.0 协议）。
+*   **本地使用：** 下载到本地运行完全免费。
+*   **云 API：** 社区已有第三方服务商（如 Raphael AI, Evolink AI）基于该模型提供 API 服务，价格极低（约 $0.0036 - $0.006 /张），远低于 Midjourney 或 DALL-E 的闭源 API。
+
+---
+
+**其他：**
+*   **生态扩展：** 社区已经迅速推出了针对 ComfyUI 的工作流以及 4-bit 量化版本，甚至还有集成了 ControlNet 的增强版（Z-Image-Turbo-Fun-Controlnet-Union），进一步降低了显存占用并增加了姿态控制能力。",closed,126046795,ikaijua,2025-12-15T01:18:40Z,2025-12-15T05:12:34Z,2025-12-15T05:12:34Z,1,False
+3727158025,622424201,234,MaxVideoAI — Multi-engine AI video generation,"**Tool Name & URL:**
+MaxVideoAI — [https://maxvideoai.com](https://maxvideoai.com)
+
+**Core Features:**
+MaxVideoAI is a multi-engine AI video generation platform that allows users to create videos from text or images using multiple state-of-the-art models in one unified interface.
+Supported engines include Sora-style models, Google Veo, Pika, Kling, Minimax, Wan, and others via Fal.ai.
+It solves the problem of fragmented AI video tools by providing a single workflow, shared credits, and consistent UX across engines.
+
+**Key Differentiators:**
+
+* Multi-engine hub (Sora-style, Veo, Pika, Kling, Minimax, Wan, etc.)
+* Unified credit wallet (pay-as-you-go, engine-agnostic)
+* Text-to-video and image-to-video support
+* Engine-specific prompt guidance and presets
+* Fast experimentation and comparison between models
+* No subscription required (usage-based pricing)
+
+**Target Users:**
+
+* Content Creators
+* Designers
+* Filmmakers & Video Editors
+* Developers & AI Experimenters
+* Agencies & Indie Creators
+
+**Getting Started:**
+Documentation and prompt guidance are available directly in the app.
+Users can start generating videos immediately after signup without setup.
+[https://maxvideoai.com/](https://maxvideoai.com)
+
+**Pricing:**
+Paid — pay-as-you-go credit system
+No subscription required
+Free credits available for new users
+
+**Other:**
+The tool focuses on rapid experimentation, cinematic short-form video generation, and practical production workflows rather than single-model lock-in.
+Related PR: [https://github.com/ikaijua/Awesome-AITools/pull/230](https://github.com/ikaijua/Awesome-AITools/pull/230)",closed,198688581,camgraphe,2025-12-14T11:17:16Z,2025-12-14T14:10:43Z,2025-12-14T14:10:43Z,1,False
+3727135777,622424201,233,AI Tool Recommendation Issue Template,"Please fill out the following template:
+- **Tool Name & URL**: (Please provide the website link)
+- **Core Features**: (Describe the key functionality and the main problems it solves)
+- **Key Differentiators**: (Main differences compared to similar tools)
+- **Target Users**: General Users / Developers & Programmers / Designers / Content Creators / Researchers & Students / Enterprise Users
+- **Getting Started**: (Please provide introductory videos or documentation if available)
+- **Pricing**: (Is it paid? Is a free trial available?)
+- **Other**: (Feel free to add additional details)",open,126046795,ikaijua,2025-12-14T10:56:03Z,2025-12-14T11:22:11Z,,0,False
+3727120837,622424201,232,AI 工具推荐issue模板,"请按下面的模板进行填写
+- **工具名称和链接**：提供工具的网址
+- **核心功能**：提供的核心功能，解决的主要需求等
+- **与同类工具的主要差异**：
+- **主要面向的使用群体**：普通用户/开发者与程序员/设计师/自媒体博主/科研人员与学生/企业用户
+- **入门介绍**：如果有使用介绍的视频或者文档可以提供
+- **付费情况**：是否付费、是否可免费试用？
+- **其他**：可自行补充",open,126046795,ikaijua,2025-12-14T10:44:36Z,2025-12-14T10:49:23Z,,0,False
+3669730293,622424201,227,https://88box.top/ai-tools,https://88box.top/ai-tools,closed,25930453,PentaKillalien,2025-11-27T03:30:09Z,2025-11-29T16:16:04Z,2025-11-29T16:16:04Z,0,False
+3482502998,622424201,215,Suggest Adding: Roundtable AI MCP Server | 建议添加：Roundtable AI MCP服务器,"## Suggest Adding: Roundtable AI MCP Server | 建议添加：Roundtable AI MCP服务器
+
+### English Description | 英文描述
+
+**Roundtable AI MCP Server** is a zero-configuration unified integration layer that connects multiple AI coding assistants (Codex, Claude Code, Cursor, Gemini) through the Model Context Protocol (MCP).
+
+#### Project Information
+- **GitHub**: [askbudi/roundtable](https://github.com/askbudi/roundtable)
+- **PyPI**: `pip install roundtable-ai`
+- **Website**: https://askbudi.ai/roundtable
+- **Category**: Developer Tools / AI Assistant Orchestration
+
+#### Key Features
+- 🔄 **Unified Interface**: Single API for multiple AI coding assistants
+- 🎯 **Zero-Configuration**: Automatic discovery and configuration of available AI tools
+- 🏢 **Enterprise-Ready**: Session management, async architecture, comprehensive logging
+- 🌐 **Cross-Platform**: Works with VS Code, Visual Studio, Claude Desktop, and more
+- ⚡ **High Performance**: Async-first implementation for optimal efficiency
+- 📝 **MCP Compliant**: Full compliance with MCP 2025-09-29 specification
+
+#### Value Proposition
+Solves the complexity of managing multiple AI coding assistants by providing:
+- Unified access through standardized MCP protocol
+- Intelligent availability checking and configuration management
+- Seamless switching between different AI providers
+- Enterprise-grade session continuity and error handling
+
+---
+
+### 中文描述 | Chinese Description
+
+**Roundtable AI MCP服务器** 是一个零配置的统一集成层，通过Model Context Protocol (MCP)标准协议连接多个AI编程助手(Codex、Claude Code、Cursor、Gemini等)。
+
+#### 项目信息
+- **GitHub**: [askbudi/roundtable](https://github.com/askbudi/roundtable)
+- **PyPI**: `pip install roundtable-ai`
+- **网站**: https://askbudi.ai/roundtable
+- **类别**: 开发工具 / AI助手编排
+
+#### 核心功能
+- 🔄 **统一接口**: 通过单一API访问多个AI编程助手
+- 🎯 **零配置**: 自动发现和配置可用的AI工具
+- 🏢 **企业级**: 会话管理、异步架构、完整日志
+- 🌐 **跨平台**: 支持VS Code、Visual Studio、Claude Desktop等
+- ⚡ **高性能**: 异步优先实现，最优效率
+- 📝 **MCP合规**: 完全符合MCP 2025-09-29规范
+
+#### 价值主张
+通过以下方式解决管理多个AI编程助手的复杂性：
+- 通过标准化MCP协议统一访问
+- 智能可用性检查和配置管理
+- 在不同AI提供商之间无缝切换
+- 企业级会话连续性和错误处理
+
+---
+
+### Suggested Category | 建议分类
+
+**Programming Development / Developer Tools | 编程开发/开发者工具**
+
+---
+
+### Why Include This Tool | 为什么应该收录此工具
+
+1. **Unique Positioning | 独特定位**: Only Meta-MCP server focused on AI assistant orchestration | 唯一专注于AI助手编排的Meta-MCP服务器
+2. **Practical Value | 实用价值**: Solves real developer pain points in managing multiple AI tools | 解决开发者管理多个AI工具的实际痛点
+3. **Technical Excellence | 技术卓越**: Production-ready with comprehensive documentation | 生产就绪，文档完整
+4. **Active Maintenance | 活跃维护**: Continuous updates and community support | 持续更新和社区支持
+5. **International Appeal | 国际吸引力**: Bilingual documentation for global developers | 双语文档服务全球开发者
+
+### Installation | 安装方式
+
+```bash
+pip install roundtable-ai
+```
+
+Thank you for maintaining this excellent AI tools collection! | 感谢您维护这个优秀的AI工具集合！
+
+---
+*Submission by community member | 由社区成员提交*
+",open,168487014,InsightFactoryAPP,2025-10-03T20:43:32Z,2025-12-17T08:28:53Z,,1,False
+2955908503,622424201,157,Proposal to add Wunjo to Awesome-AITools,"Hi!
+
+I would like to suggest adding my project **[Wunjo C(https://github.com/wladradchenko/wunjo.wladradchenko.ru)** to this list, as it aligns with the theme of **Generative AI tools and services** and provides powerful features for multimedia content generation and editing.
+
+**Wunjo** is an **open-source** tool and includes Face Swap, Lip Sync, Control Remove Objects & Text & Background, Restyling, Audio Separator, Clone Voice, Video Generation. The project is fully **open-source**, works **locally**, and is **free**, making it an accessible and versatile tool for anyone interested in generative AI for multimedia content.
+
+Thank you for considering my project to be added to this curated list of AI tools!
+",closed,56233697,wladradchenko,2025-03-28T11:36:14Z,2025-06-01T09:41:26Z,2025-06-01T09:41:26Z,1,False
+2732819252,622424201,129,AI 相关的工具可以在 aifly.tools 上快速搜索～,"![WechatIMG860](https://github.com/user-attachments/assets/c69bafe7-4c81-402e-9286-3d0c87a152a7)
+",closed,29505067,ChengKeJ,2024-12-11T12:15:42Z,2024-12-11T16:10:12Z,2024-12-11T16:10:12Z,1,False
+2550902078,622424201,103,关于消防安全的心得,,closed,182962522,234939,2024-09-26T15:18:22Z,2024-09-27T01:16:03Z,2024-09-27T01:16:03Z,0,False
+2538051185,622424201,101,《现代信息技术应用》课程的论述题,,closed,182202327,yut613,2024-09-20T07:05:54Z,2024-09-20T11:44:46Z,2024-09-20T11:44:46Z,1,False
+2535340616,622424201,100,【工具自荐】批量在线处理&API，图片去背景/无损放大/去噪/压缩/老照片修复上色/AI写真,"**Online:** https://ai.nero.com/
+**API Doc:** https://ai.nero.com/ai-api/docs/
+
+**AI图片放大**
+自动对图像进行放大、增强、去噪和色彩增强处理,使图像看起来更逼真、更吸引人。
+
+**修复划痕**
+自动识别划痕和污渍,并利用周围的像素信息重绘和修复破损部分。
+
+**AI图片上色**
+为黑白照片添加逼真生动的色彩。一键完成,简单高效。
+
+**AI图片去噪**
+照片修复和增强工具,用于修复不清晰和有噪点的照片,让你的图像减少颗粒感,变得更清晰、更平滑。
+
+**AI一键抠图换背景**
+快速识别图片的主要内容进行背景移除,并支持修改和背景替换。
+
+**AI神奇擦除笔**
+删除照片中任何不想要的对象、人物或水印。只需点击一下，就能擦除任何你不想要的物体。 只需涂抹出你不想要的物体，然后点击开始，就能开始神奇的擦除过程，并与背景完美融合。
+
+**AI图片去噪**
+照片修复和增强工具,用于修复不清晰和有噪点的照片,让你的图像减少颗粒感,变得更清晰、更平滑。
+
+**AI图片无损压缩**
+在不降低图像质量的前提下压缩图像,减少存储空间的使用,缩短加载时间,提高搜索引擎优化效果。
+
+**AI写真**
+快速生成多种风格的头像,快速实现多端移植,适用于生成游戏头像、社交媒体头像、证件照片等。",closed,154316833,FlaviaFu-ai,2024-09-19T05:41:24Z,2025-02-13T15:46:23Z,2025-02-13T15:46:21Z,1,False
+2155701007,622424201,57,【网站自荐】AI好物——根据一句话推荐商品,"产品地址：https://www.ai-code.online/
+
+介绍：AI好物是一个好物推荐网站，当你有需求又不知道买什么的时候，可以根据输入内容给你推荐商品
+
+AI好物诞生的背景：https://www.ai-code.online/story",closed,28300167,zhugezifang,2024-02-27T05:33:30Z,2024-02-29T15:07:31Z,2024-02-29T15:07:31Z,1,False
+2013494085,622424201,31,免费文本转语音 1000+声音,"url： https://www.ttson.cn        https://acgn.ttson.cn
+
+免费。
+
+提供超过160种声音选项 美真人配音选择，包含主流的小帅 小美 微软的一些语音
+
+如果你是二次元游戏迷之类网站还提供超过1000+的动漫游戏角色的声音
+
+网站可以提供api
+",closed,32250185,ALEXuH,2023-11-28T02:50:45Z,2023-11-28T06:22:16Z,2023-11-28T06:22:16Z,1,False
+2008179643,622424201,30,New category: AI businss intelligence,"There are plenty of new generative BI platforms. 
+I want to add the first one:
+
+Tabula.io - GPT-powered data analytics and visualization platform
+
+Price: Free
+
+Link: https://www.tabula.io/",closed,78915890,Anastasia-Antonova-retable,2023-11-23T12:54:53Z,2024-03-31T04:04:40Z,2024-03-31T04:04:40Z,1,False
+1684462864,622424201,6,"hi, search user XFIechazoK12 in wechat but show nothing.",It that correct? ,closed,38941444,JaeCoding,2023-04-26T07:47:56Z,2023-05-02T16:34:09Z,2023-05-02T16:34:09Z,1,False
+1672257969,622424201,3,编程工具：CodeGeeX,"官网：[https://codegeex.cn/](https://codegeex.cn/)
+
+清华大学鹏城实验室的项目。
+
+免费。
+
+已可用于VScode和JB，但会与Copilot冲突。",closed,39845869,xlin084,2023-04-18T02:52:48Z,2023-04-18T05:57:42Z,2023-04-18T05:57:42Z,1,False
+1669468636,622424201,1,编程工具可以添加aws提供的codewhisper,"aws开放了免费给个人使用的ai编程辅助工具codewhisper，在各种IDE的插件中可以安装,支持15种语言, including Python, Java, and JavaScript等。只需要按照流程注册一个aws builder账号即可。
+
+附上相关链接：
+https://aws.amazon.com/cn/codewhisperer/?nc1=h_ls
+
+",closed,130174860,Misaka19042,2023-04-15T16:09:31Z,2023-04-16T12:23:01Z,2023-04-16T12:23:01Z,1,False
+3119963599,137015908,76,Release 0.14.1,,closed,8390204,at-wat,2025-06-05T06:02:09Z,2025-06-05T06:11:25Z,2025-06-05T06:11:25Z,0,False
+1743368638,137015908,66,Release 0.14.0,,closed,8390204,at-wat,2023-06-06T08:35:50Z,2023-06-07T01:38:54Z,2023-06-07T01:38:54Z,0,False
+1562538688,137015908,60,Release 0.12.0,,closed,8390204,at-wat,2023-01-30T14:20:11Z,2023-01-31T01:03:13Z,2023-01-31T01:03:13Z,0,False
+749418918,137015908,44,Add LICENSE file,,closed,8390204,at-wat,2020-11-24T07:21:25Z,2020-11-24T11:28:28Z,2020-11-24T11:28:28Z,0,False
+595550479,137015908,31,Manually release 0.8.0 to Noetic,,closed,8390204,at-wat,2020-04-07T02:44:42Z,2020-04-07T04:32:42Z,2020-04-07T04:32:42Z,1,False
+568772592,137015908,27,Release 0.8.0,,closed,8390204,at-wat,2020-02-21T07:02:20Z,2020-03-03T08:18:05Z,2020-03-03T08:18:05Z,0,False
+556061711,137015908,24,Release 0.7.0,- [x] https://github.com/at-wat/neonavigation_msgs/pull/23,closed,8390204,at-wat,2020-01-28T08:45:42Z,2020-02-04T11:05:05Z,2020-02-04T11:05:05Z,0,False
+501480054,137015908,17,Release 0.5.0,,closed,8390204,at-wat,2019-10-02T13:12:04Z,2019-10-03T11:34:40Z,2019-10-03T11:34:40Z,1,False
+396413640,137015908,12,Release 0.3.1,"TODO
+- [x] #11 fix header install directory",closed,8390204,at-wat,2019-01-07T09:38:55Z,2019-01-16T11:03:48Z,2019-01-16T11:03:48Z,1,False
+396412689,137015908,11,Install directory of trajectory_tracker_msgs header is wrong,"https://github.com/at-wat/neonavigation_msgs/blob/7c7f4e134ddaf17f8e6dadc730fcc3d7731e25f7/trajectory_tracker_msgs/CMakeLists.txt#L64-L66
+this installs header under `include/trajectory_tracker_msgs/trajectory_tracker_msgs/`",closed,8390204,at-wat,2019-01-07T09:36:00Z,2019-01-07T10:43:05Z,2019-01-07T10:43:05Z,1,False
+387684605,137015908,8,Release 0.3.0,"remaining works:
+- #6",closed,8390204,at-wat,2018-12-05T10:15:03Z,2019-01-07T09:37:53Z,2019-01-07T09:37:53Z,2,False
+382723511,137015908,6,Add trajectory_tracker_msgs/PathWithVelocities message,,closed,8390204,at-wat,2018-11-20T15:43:56Z,2019-01-07T10:05:06Z,2019-01-07T10:05:05Z,3,False
+3745336551,1013480284,153,Universal skill installer,"Skills complement templates nicely. Built a CLI for installing skills to any agent:
+
+```bash
+npx ai-agent-skills install frontend-design
+npx ai-agent-skills install code-review --agent cursor
+```
+
+38 skills, 6+ agents supported.
+https://github.com/skillcreatorai/Ai-Agent-Skills",closed,249396114,skillcreatorai,2025-12-18T23:58:18Z,2025-12-20T01:47:12Z,2025-12-20T01:47:12Z,0,False
+3734842275,1013480284,151,"Plugin dashboard doesn't recognize ""directory"" source type for local marketplaces","## Description
+
+Local marketplaces using `source: ""directory""` are not recognized by the plugin dashboard, causing them to be classified as ""Unknown"" type and potentially excluded from display.
+
+## Official Documentation
+
+According to [official Claude Code documentation](https://code.claude.com/docs/en/plugin-marketplaces.md), only **3 source types** are officially supported:
+
+1. `""github""` - `{""source"": ""github"", ""repo"": ""owner/repo""}`
+2. `""url""` - `{""source"": ""url"", ""url"": ""https://...""}`
+3. Relative path strings - `""./plugins/my-plugin""`
+
+**Neither `""local""` nor `""directory""` are officially documented**, but both appear in the wild:
+- `claude-code-templates` checks for `""local""`
+- Claude Code itself generates `""directory""` for filesystem-based marketplaces
+
+## Root Cause
+
+In `cli-tool/src/plugin-dashboard.js:127-134`, the `getMarketplaceType` function only checks for `'local'`:
+
+```javascript
+getMarketplaceType(config) {
+  const source = config.source || config;
+  if (source.source === 'github') return 'GitHub';
+  if (source.source === 'git') return 'Git';
+  if (source.source === 'local') return 'Local';
+  return 'Unknown';
+}
+```
+
+However, Claude Code uses `""directory""` for filesystem-based marketplaces:
+
+```json
+{
+  ""source"": {
+    ""source"": ""directory"",
+    ""path"": ""/path/to/local/plugin""
+  }
+}
+```
+
+## Expected Behavior
+
+Local marketplaces with `source: ""directory""` or `source: ""local""` should be recognized and displayed as ""Local"" type in the dashboard.
+
+## Suggested Fix
+
+Support both unofficial types for compatibility:
+
+```javascript
+getMarketplaceType(config) {
+  const source = config.source || config;
+  if (source.source === 'github') return 'GitHub';
+  if (source.source === 'git') return 'Git';
+  if (source.source === 'local' || source.source === 'directory') return 'Local';
+  if (source.source === 'url') return 'URL';
+  return 'Unknown';
+}
+```
+
+## Steps to Reproduce
+
+1. Create a local marketplace with `source: ""directory""` in `~/.claude/plugins/known_marketplaces.json`
+2. Run `npx claude-code-templates@latest --plugins`
+3. Observe that the local marketplace is missing or shown as ""Unknown"" type
+
+## Environment
+
+- claude-code-templates: latest
+- Node.js: v18+
+- OS: macOS",closed,109514955,moritzschmitz-oviva,2025-12-16T13:41:14Z,2025-12-20T19:11:48Z,2025-12-20T19:11:48Z,0,False
+3734842250,1013480284,150,Plugin dashboard crashes when plugin source is an object instead of string path,"## Description
+
+The plugin dashboard throws a warning when processing plugins from marketplace aggregators that use object-based source definitions to reference external repositories.
+
+## Error Message
+
+```
+Warning: Error processing plugin [plugin-name] The ""path"" argument must be of type string. Received an instance of Object
+```
+
+## Root Cause
+
+In `cli-tool/src/plugin-dashboard.js:226`, the code assumes `pluginDef.source` is always a string:
+
+```javascript
+const pluginSourcePath = pluginDef.source ? path.join(marketplacePath, pluginDef.source) : marketplacePath;
+```
+
+**Important distinction:**
+- Individual plugin repositories use string paths (e.g., `""source"": ""./""`)
+- Marketplace aggregators (like `superpowers-marketplace`) use object format to reference external git repos:
+
+```json
+{
+  ""name"": ""superpowers"",
+  ""source"": {
+    ""source"": ""url"",
+    ""url"": ""https://github.com/obra/superpowers.git""
+  }
+}
+```
+
+When `path.join()` receives an object from the marketplace aggregator, Node.js throws the error.
+
+## Affected Plugins
+
+Plugins referenced via marketplace aggregators using object-based sources:
+- All plugins from `superpowers-marketplace` (superpowers, superpowers-chrome, elements-of-style, episodic-memory, etc.)
+- `figma` plugin from `claude-plugins-official`
+
+## Suggested Fix
+
+```javascript
+const pluginSourcePath = typeof pluginDef.source === 'string' 
+  ? path.join(marketplacePath, pluginDef.source) 
+  : marketplacePath;
+```
+
+## Steps to Reproduce
+
+1. Install a marketplace aggregator that references external repos (e.g., superpowers-marketplace)
+2. Run `npx claude-code-templates@latest --plugins`
+3. Observe the warnings in console output
+
+## Environment
+
+- claude-code-templates: latest
+- Node.js: v18+
+- OS: macOS",closed,109514955,moritzschmitz-oviva,2025-12-16T13:41:14Z,2025-12-20T19:11:48Z,2025-12-20T19:11:48Z,0,False
+3725997132,1013480284,146,[Hook Contribution] Claude Code Voice Hooks - Audio Feedback for All 11 Hook Events,"## Summary
+
+  I'd like to contribute my open-source project **Claude Code Voice Hooks** to the hooks category. This hook provides audio feedback for all 11 Claude Code hook events, giving developers audible notifications while coding.
+
+  ## Project Details
+
+  - **Repository:** https://github.com/shanraisshan/claude-code-voice-hooks
+  - **Demo Video:** https://youtu.be/vgfdSUbz_b0
+  - **License:** Open source
+
+  ## Features
+
+  - 🔊 Audio feedback for all 11 Claude Code hook events
+  - 🎵 Special sound for git commits
+  - 🖥️ Cross-platform support (macOS, Linux, Windows)
+  - ⚙️ Easy enable/disable configuration (global and per-hook)
+  - 📝 Optional detailed logging for debugging
+  - 🎨 Customizable per-hook settings
+
+  ## Supported Events
+
+  | Event | Sound |
+  |-------|-------|
+  | SessionStart | Mario Start |
+  | SessionEnd | Mario Game Over |
+  | PreToolUse | Ding |
+  | PostToolUse | Dong |
+  | PermissionRequest | ✓ |
+  | UserPromptSubmit | ✓ |
+  | Notification | ✓ |
+  | Stop | ✓ |
+  | SubagentStart | ✓ |
+  | SubagentStop | ✓ |
+  | PreCompact | ✓ |
+
+  ## Question
+
+  My hook includes external dependencies (Python script, sound files, config) which doesn't fit the simple inline JSON format used by other hooks in `cli-tool/components/hooks/`.
+
+  How would you prefer I contribute this?
+
+  1. **Reference-style hook** - A JSON that links to my GitHub repo for full installation
+  2. **External hooks section** - Add as a featured/external hook with a link
+  3. **Other format** - Open to suggestions
+
+  Happy to adapt the submission format to fit your guidelines. Let me know how to proceed!",open,11731897,shanraisshan,2025-12-13T14:00:45Z,2025-12-13T14:00:45Z,,0,False
+3707583907,1013480284,144,Opencode support,"Hello! Thanks for the great project!
+
+
+I wonder is it possible to add support for [opencode](https://opencode.ai/)?",open,1525421,nurikk,2025-12-08T18:40:44Z,2025-12-08T18:40:44Z,,0,False
+3678378374,1013480284,139,New Feature: Introduce a Standard API for Secure Prompt Management,"### 🚀 Proposal: Standard API for Prompt and AI Artifact Management
+
+I would like to contribute to this project with my proposal for a **standard API for prompt management**.
+
+This API offers a robust solution for handling key development challenges in AI applications:
+
+#### 🎯 Key Features and Benefits
+
+* **Prompt Lifecycle Management:** The API allows for the management, verification, signing, and validation of prompts **independently of the application software**.
+* **Enterprise Focus:** This separation is crucial for enterprise teams where prompt iterations are very frequent, enabling faster and more controlled updates.
+* **Security & Compliance:** The API natively supports required security mechanisms (verification, signing, validation) essential for production environments.
+* **Extensibility:** Furthermore, this API can be extended to other artifacts that usually form part of AI applications (e.g., chains, configuration files, model parameters).
+
+#### 💡 Why This is Important
+
+In fast-paced AI development, separating the data (prompts) from the code allows for better governance, easier auditing, and reduced deployment friction, especially when dealing with frequent prompt changes and organizational security policies.
+
+#### 🔗 Documentation and Proof of Concept
+
+I have documented the API's structure and concepts in detail:
+
+**Documentation:** https://github.com/ErnestoAbram/promptoria-api/tree/main
+
+I look forward to your feedback on this proposal and discussing how we can integrate this standard into the project!",open,3041635,ErnestoAbram,2025-11-30T20:46:52Z,2025-11-30T20:46:52Z,,0,False
+3657869046,1013480284,135,return error when installing skills,"npx claude-code-templates@latest --command=utilities/ultra-think --yes
+════════════════════════════════════════════════════════════════
+
+
+       🔮 Claude Code Templates
+
+
+       Your starting point for Claude Code projects
+
+
+════════════════════════════════════════════════════════════════
+
+🚀 Setup Claude Code for any project language 🚀
+                             v1.28.3
+
+🌐 Templates: https://aitmpl.com
+📖 Documentation: https://docs.aitmpl.com
+
+🔧 Installing multiple components...
+📦 Installing 1 components:
+   Agents: 0
+   Commands: 1
+   MCPs: 0
+   Settings: 0
+   Hooks: 0
+   Skills: 0
+   Installing command: utilities/ultra-think
+⚡ Installing command: utilities/ultra-think
+📥 Downloading from GitHub (main branch)...
+❌ Error installing command: fetch failed
+
+❌ No components were installed successfully.",open,3722590,kabda,2025-11-24T09:11:56Z,2025-12-10T13:10:32Z,,1,False
+3603567110,1013480284,128,error at plugin install/loading,"lugin Loading Errors:
+
+  ✘ Plugin documentation-generator from documentation-generator@claude-code-templates
+     commands path not found: /Users/user/.claude/plugins/marketplaces/claude-co 
+     de-templates/cli-tool/components/commands/documentation/generate-api-docs.md
+
+     → Check that the path in your manifest or marketplace config is correct
+  ✘ Plugin documentation-generator from documentation-generator@claude-code-templates
+     commands path not found: /Users/user/.claude/plugins/marketplaces/claude-co
+     de-templates/cli-tool/components/commands/documentation/create-user-guide.md
+
+     → Check that the path in your manifest or marketplace config is correct
+  ✘ Plugin documentation-generator from documentation-generator@claude-code-templates
+     commands path not found: /Users/user/.claude/plugins/marketplaces/claude-co
+     de-templates/cli-tool/components/commands/documentation/setup-docusaurus.md
+
+     → Check that the path in your manifest or marketplace config is correct
+  ✘ Plugin documentation-generator from documentation-generator@claude-code-templates
+     commands path not found: /Users/user/.claude/plugins/marketplaces/claude-co
+     de-templates/cli-tool/components/commands/documentation/generate-changelog.md
+
+     → Check that the path in your manifest or marketplace config is correct
+  ✘ Plugin documentation-generator from documentation-generator@claude-code-templates
+     agents path not found: /Users/user/.claude/plugins/marketplaces/claude-code
+     -templates/cli-tool/components/agents/documentation/api-documentation-specialist.md
+
+     → Check that the path in your manifest or marketplace config is correct",open,219743025,hibflow,2025-11-08T13:35:16Z,2025-12-11T09:41:08Z,,2,False
+3580981343,1013480284,126,Cannot work with global node installation,,open,193302,dehengxu,2025-11-03T08:01:32Z,2025-11-03T08:01:32Z,,0,False
+3578611095,1013480284,124,Plugin manifest references non-existent files (devops-automation & testing-suite,"## Plugin Manifest References Non-Existent Files
+
+### Description
+Two plugins in the marketplace have broken references in `marketplace.json`. The manifest points to files that don't exist or have different names, causing `claude doctor` to report 9 plugin errors.
+
+### Affected Plugins
+1. **devops-automation**
+2. **testing-suite**
+
+### Error Output
+```
+Plugin Errors
+└ 9 plugin error(s) detected:
+  └ devops-automation@claude-code-templates [devops-automation]: Path not found:
+    /cli-tool/components/commands/deployment/setup-ci-cd-pipeline.md (commands)
+  └ devops-automation@claude-code-templates [devops-automation]: Path not found:
+    /cli-tool/components/commands/deployment/docker-compose-setup.md (commands)
+  └ devops-automation@claude-code-templates [devops-automation]: Path not found:
+    /cli-tool/components/commands/deployment/kubernetes-deploy.md (commands)
+  └ devops-automation@claude-code-templates [devops-automation]: Path not found:
+    /cli-tool/components/commands/deployment/monitoring-setup.md (commands)
+  └ devops-automation@claude-code-templates [devops-automation]: Path not found:
+    /cli-tool/components/commands/deployment/backup-strategy.md (commands)
+  └ devops-automation@claude-code-templates [devops-automation]: Path not found:
+    /cli-tool/components/agents/devops-infrastructure/devops-engineer.md (agents)
+  └ devops-automation@claude-code-templates [devops-automation]: Path not found:
+    /cli-tool/components/agents/devops-infrastructure/kubernetes-specialist.md (agents)
+  └ devops-automation@claude-code-templates [devops-automation]: Path not found:
+    /cli-tool/components/agents/devops-infrastructure/infrastructure-engineer.md (agents)
+  └ testing-suite@claude-code-templates [testing-suite]: Path not found:
+    /cli-tool/components/agents/development-tools/qa-automation-engineer.md (agents)
+```
+
+### Root Cause
+File names in the repository don't match the paths specified in `.claude-plugin/marketplace.json`
+
+### devops-automation Plugin Issues
+
+**Commands - Manifest expects:**
+```json
+""commands"": [
+  ""./cli-tool/components/commands/deployment/setup-ci-cd-pipeline.md"",
+  ""./cli-tool/components/commands/deployment/docker-compose-setup.md"",
+  ""./cli-tool/components/commands/deployment/kubernetes-deploy.md"",
+  ""./cli-tool/components/commands/deployment/monitoring-setup.md"",
+  ""./cli-tool/components/commands/deployment/backup-strategy.md""
+]
+```
+
+**But actual files are:**
+```
+cli-tool/components/commands/deployment/
+├── ci-setup.md                          (not setup-ci-cd-pipeline.md)
+├── containerize-application.md           (not docker-compose-setup.md)
+├── setup-kubernetes-deployment.md        (not kubernetes-deploy.md)
+├── deployment-monitoring.md              (not monitoring-setup.md)
+└── (backup-strategy.md is completely missing)
+```
+
+**Agents - Manifest expects:**
+```json
+""agents"": [
+  ""./cli-tool/components/agents/devops-infrastructure/devops-engineer.md"",
+  ""./cli-tool/components/agents/devops-infrastructure/kubernetes-specialist.md"",
+  ""./cli-tool/components/agents/devops-infrastructure/infrastructure-engineer.md""
+]
+```
+
+**But actual files are:**
+```
+cli-tool/components/agents/devops-infrastructure/
+├── cloud-architect.md
+├── deployment-engineer.md
+├── devops-troubleshooter.md
+├── monitoring-specialist.md
+├── network-engineer.md
+├── security-engineer.md
+├── terraform-specialist.md
+└── vercel-deployment-specialist.md
+
+(None of the expected files exist)
+```
+
+### testing-suite Plugin Issue
+
+**Manifest expects:**
+```json
+""agents"": [
+  ""./cli-tool/components/agents/development-tools/qa-automation-engineer.md"",
+  ""./cli-tool/components/agents/development-tools/test-engineer.md""
+]
+```
+
+**But actual files in `development-tools/` are:**
+```
+├── code-reviewer.md
+├── command-expert.md
+├── context-manager.md
+├── debugger.md
+├── dx-optimizer.md
+├── error-detective.md
+├── flutter-go-reviewer.md
+├── mcp-expert.md
+├── performance-profiler.md
+├── test-engineer.md                     (✓ this one exists)
+└── unused-code-cleaner.md
+
+(qa-automation-engineer.md is missing)
+```
+
+### Proposed Fix
+Update `.claude-plugin/marketplace.json` to match the actual file names in the repository, or rename the files to match the manifest.
+
+**Option 1: Update manifest (recommended)**
+- Change command paths to match existing files
+- Update agent paths to use existing agents
+- Remove references to non-existent files
+
+**Option 2: Rename/create files**
+- Rename existing files to match manifest expectations
+- Create missing files (like `backup-strategy.md` and `qa-automation-engineer.md`)
+
+### Environment
+- Claude Code version: 2.0.27
+- Platform: macOS
+- Installation method: npm-global
+
+### Impact
+- Plugins cannot be installed due to missing file references
+- `claude doctor` reports errors on every run
+- Users cannot access the intended functionality of these plugins
+
+### Steps to Reproduce
+1. Add the marketplace: `claude plugin marketplace add https://github.com/davila7/claude-code-templates.git`
+2. Try to install: `claude plugin install devops-automation`
+3. Run: `claude doctor`
+4. Observe the 9 plugin errors
+
+### Additional Context
+The marketplace validates successfully when added, but the file references break when Claude Code tries to load the plugins. This suggests the validation doesn't check for file existence.",open,57068936,binim10,2025-11-01T23:39:46Z,2025-11-01T23:39:46Z,,0,False
+3554553002,1013480284,121,Attribution and License Compliance for Original Resource Authors,"Hi @davila7,
+
+I'm just reaching out regarding some concerns about the LICENSE/attribution information that you have for this repo and marketplace. Obviously, I think you've done a great job curating these resources, which is why I added them to my own list, and I trust you're acting in good faith, so I hope that you will adopt these suggestions in the interests of supporting the open-source community.
+
+1. Individual Resource Attribution: First, thank you for acknowledging me in your README - although I didn't author any of those resources, it does acknowledge the effort I put in to maintaining the list. However, the problem arises because I _didn't_ author any of those resources - they are all authored by various people who decided on their own licenses - and as far as I can tell, those licenses are generally not being upheld here. Any resources that you're distributing that come from my list are subject to the author's own license and those authors deserve their own attribution/credit. So, attributing those commands to me is probably a little misleading, and definitely does not respect the licenses of the original authors (even if they are MIT-licensed, as indeed most of them are).
+As you may or may not have noticed, one thing I check when I add a resource is its license information - most resources are MIT, and for those I even download and host my own copy on the repository. However, some are more restrictive, and they are not copied into my repository, because although providing a link is one thing, re-hosting/re-distributing is another. AFAICT, your project involves the latter, so you must respect the license of _those original authors_, not of myself. The same applies to the LICENSE of your own project. Your license file only includes attribution information for yourself. Therefore, anyone who uses your repository for their own marketplace (as indeed I am seeing already is happening) may give you a nod, they will probably not even realize that they are violating the downstream rights of the original authors...
+
+2. Because I saw what was coming, I decided to change the license of my repo to a much more restrictive one. This doesn't affect your project, as far as I can tell from the history, because I can't retroactively remove anything that happened or was adopted before the license change, but I would ask you to update the information in the README that `awesome-claude-code` is not CC 1.0 anymore. This is regrettable, but I saw it as a necessary evil to prevent reckless appropriation (not in your case, but I had already begun to see some bad actors popping up). Most of these authors had decided on an MIT license, so they were already basically granting the right for anyone to commercialize their work, _with the caveat_ that their own license also be passed along.
+
+3. Regarding specific resources, almost all of the ones that I identified (slash-commands mainly I think, about 20 of them at first), are MIT-licensed. So to rectify this issue would simply require either re-distributing their own licenses somewhere in your repo/marketplace, or somewhere in your LICENSE file. (I think there are various options for how to do this, e.g. you could have a `secondary_licenses` directory and place them in there, or provide specific attribution information in the marketplace/package files that somehow makes clear the provenance.) A very small number of the commands use copyleft licenses, and one is copyright, so that is more problematic. If you want to follow up about specifics, feel free to email me or however you like. I've also found one repository that is derived from yours and has systematically rewritten the git history, presumably to erase your provenance. If that bothers you, hopefully you'll see why this is something worth caring about.
+
+The license information for all the resources in my list is clearly indicated in a simple tabular format [here](https://github.com/hesreallyhim/awesome-claude-code/blob/bcb3659160107c562f0ff6001e868142ce762240/THE_RESOURCES_TABLE.csv). I'd even be happy to open a PR to copy the license files from the original authors over to a `/LICENSES/` directory, or however you choose to do it.
+
+I hope you'll adopt these suggestions in the spirit they're intended, which is just to give credit where it's due - those authors have mainly decided to allow others to use their work in any way the like, so I don't think anything you're doing is infringement, I just worry especially about the downstream effects of people who are copying your marketplace, and the copies of copies, and so on, and then all the effort of the original authors is erased (as I mentioned, I already found one project that is doing precisely that to your own repo). Your project was (rightly, in my opinion), highlighted by Anthropic itself in a public press release, so I think that makes it even more important to uphold these standards. Let me know if you think I'm mistaken about this, or if you want any help implementing a ""fix"", I don't mind doing the legwork.
+
+Thanks,
+Him",open,172150522,hesreallyhim,2025-10-26T23:22:26Z,2025-11-05T13:56:25Z,,2,False
+3552327727,1013480284,120,Missing quote symbol in Generated Command,"When add multiple agents to stack builder, it does not add quote symbol unlike others.
+So, I needed to add quote symbol manually to use generated command.
+
+Example
+```
+npx claude-code-templates@latest --agent development-team/frontend-developer,development-tools/code-reviewer --command ""utilities/ultra-think,documentation/create-architecture-documentation""
+```
+
+",open,76243689,crlotwhite,2025-10-25T10:54:26Z,2025-10-25T10:54:26Z,,0,False
+3552270591,1013480284,119,[Bug] Windows compatibility: python3 command not found in statusline and hooks,"### Description
+The context-monitor statusline fails to work on Windows because the downloaded configs use `python3` commands, which don't exist on Windows systems. Windows only provides `python` and `py` (Python launcher) commands by default.
+
+### Environment
+- **OS**: Windows 11
+- **Python Version**: 3.13.5
+- **Affected Components**: Statusline, Hooks
+
+### Steps to Reproduce
+1. Install context-monitor on Windows
+2. Try to use any statusline that requires Python
+3. Command fails with ""python3: command not found""
+
+### Expected Behavior
+Python scripts should execute successfully on Windows using the correct Python command.
+
+### Actual Behavior
+All Python-dependent statuslines and hooks fail because they try to execute `python3`, which doesn't exist on Windows.
+
+### Root Cause
+- Downloaded configs hardcode `python3` in commands
+- Windows doesn't provide `python3` executable (only `python` or `py`)
+- No platform detection for Python command selection
+
+### Proposed Solution
+Add platform-aware Python command detection:
+- **Windows**: Try `py` → `python` → `python3`
+- **Linux/Mac**: Keep using `python3` (no change)
+
+### Additional Context
+This affects any user trying to use Python-based features on Windows, making the tool essentially broken for Windows users.
+
+---
+
+I've already created a PR (#118) that fixes this issue. Would appreciate a review! 🙏
+```",closed,149052256,Higangssh,2025-10-25T10:05:47Z,2025-11-15T14:41:26Z,2025-11-15T14:41:26Z,0,False
+3535709057,1013480284,115,Simple Notifications bug?,"Type: **Bug**
+Extension: `cli-tool/components/hooks/automation/simple-notifications.json`
+Claude Code: `2.0.24` 
+Claude Code Templates: `1.24.1`
+
+Hi, I've noticed that this hook seems not to work correctly. I receive many notifications after exactly each single operation, like reading file, listing directory, read 20, read 30 lines – NOT just one after all operations to notify that Claude waits for my decision – that makes this hook a bit useless :/
+
+What's more content of this notification looks like on the attached screenshot.
+
+<img width=""370"" height=""83"" alt=""Image"" src=""https://github.com/user-attachments/assets/9095e549-4932-4f4b-ac8f-d4ba93f86581"" />
+
+Is it something with my config?",closed,74879123,szymekjanaczek,2025-10-21T09:20:19Z,2025-11-25T14:17:07Z,2025-11-25T14:17:07Z,3,False
+3526747295,1013480284,113,Contribute Agents - I've got a bunch..,"Hi Daniel, before this repo was a thing I actually put together my own little repo of agents I use.
+Happy to contribute to this repo, since you seem to have good traction, have a look at them here:
+
+Example of a Cloudflare SaaS Architect:
+https://genval-ai.github.io/claude-config/docs/agents/cloudflare-saas-architect
+
+Or a Tailwind Design System Architect:
+https://genval-ai.github.io/claude-config/docs/agents/tailwind-design-system-architect
+
+Should I just open a Pull Request to add some of these? Do you want to do a first pass before, I think there are some duplicates.
+
+Thanks, Paul",open,472725,paulfryer,2025-10-17T16:19:53Z,2025-10-17T16:19:53Z,,0,False
+3519204713,1013480284,110,Adding mcp server based on a binary ?,"Hello,
+
+I've developped some mcp servers that I would like to add here. But every mcp servers I've developped are released as binaries (developped in Go).
+I was wondering if it will handle the setup of the binary ? If not, I guess it will not be interesting to add my MCP here.
+
+If you want to take a look:
+
+* https://github.com/sgaunet/postgresql-mcp/
+* https://github.com/sgaunet/gitlab-mcp/
+* https://github.com/sgaunet/pplx
+
+Thanks",open,1552102,sgaunet,2025-10-15T18:55:33Z,2025-10-15T18:55:33Z,,0,False
+3515556457,1013480284,108,Website aitmpl.com not responding (ERR_CONNECTION_TIMED_OUT),"When trying to access aitmpl.com, the browser displays the following error:
+
+> Hmm… Can't reach this page aitmpl.com took too long to respond 
+ ERR_CONNECTION_TIMED_OUT
+
+Steps taken to verify the issue:
+
+Checked internet connection.
+
+Tried accessing the site from different devices and networks.
+
+The issue persists, suggesting the server might be down or misconfigured. Could someone please check the hosting status or DNS records?",open,51432115,victalejo,2025-10-14T21:23:56Z,2025-10-14T22:03:41Z,,1,False
+3511999533,1013480284,106,[Bug] context-monitor statusline fails on Windows due to encoding," Environment: Windows 11, Python 3.13
+
+I installed the context-monitor statusline on Windows but it just shows ""???"".
+
+The issue is in line 25 of context-monitor.py - it opens files without specifying encoding, so it defaults to
+cp949 on Windows and fails to read UTF-8 transcript files.
+
+Fix that worked:
+```python
+with open(transcript_path, 'r', encoding='utf-8', errors='replace') as f:
+````
+
+Also, the command in context-monitor.json uses python3 which is not standard on Windows (should be python).
+",closed,149052256,Higangssh,2025-10-14T01:19:38Z,2025-10-14T17:22:25Z,2025-10-14T17:22:25Z,1,False
+3508460418,1013480284,104,McAfee detected Virus,"A malicious file was automatically blocked either before otr after download.
+The file containing the threat was at D:\GithubRepos\claude-code-templates-1.22.0.zip.
+
+Quarantined items:
+Trojan:Script/GenericPhish.TG
+
+
+",open,28512322,tonywhite11,2025-10-13T04:58:12Z,2025-10-20T14:27:48Z,,2,False
+3503226302,1013480284,103,"This ""/plugin marketplace add https://github.com/davila7/claude-code-templates"" not working on wndows","Hello,
+I have an issue this syntax ""/plugin marketplace add https://github.com/davila7/claude-code-templates"" not working on windows, I have this error : error: invalid path 'cli-tool/components/commands/svelte/svelte:a11y.md' , because of "":"", working only on linux and mac.",closed,117623917,cisrd,2025-10-10T14:38:26Z,2025-10-10T19:20:29Z,2025-10-10T19:20:29Z,2,False
+3501824105,1013480284,100,feat: Add usage limit stats,"It'd be very helpful to have another carousel card to show what's the usage limit (current session, weekly, opus) in the dashboard",open,51820125,Nntsyeo,2025-10-10T08:04:07Z,2025-10-10T08:04:07Z,,0,False
+3501764259,1013480284,99,getting 404 while using the plugin,"Tried to do setup the playright 
+
+/testing-suite:e2e-setup is running… [playwright] 
+  ⎿  Model: sonnet
+  ⎿  Allowed 4 tools for this command
+  ⎿  API Error: 404 {""type"":""error"",""error"":{""type"":""not_found_error"",""message"":""model:  
+     sonnet""},""request_id"":""req_011CTy94mk1kwncWHHkXCYdo""}",open,7352047,Arunk28,2025-10-10T07:44:59Z,2025-10-21T09:31:00Z,,6,False
+3501181999,1013480284,98,Windows compatibility issue: Invalid file paths with colons prevent repository cloning,"## Description
+The repository cannot be cloned on Windows systems due to file paths containing colons (`:`), which are reserved characters on Windows filesystems. This prevents Windows users from using this marketplace with Claude Code.
+
+## Environment
+- **OS**: Windows 10/11
+- **Tool**: Claude Code Plugin Marketplace
+- **Command**: `/plugin marketplace add https://github.com/davila7/claude-code-templates`
+
+## Steps to Reproduce
+1. On a Windows system, open Claude Code
+2. Run the command: `/plugin marketplace add https://github.com/davila7/claude-code-templates`
+3. Observe the cloning error
+
+## Error Message
+```
+Failed to clone marketplace repository: Cloning into 'C:\Users\[username]\.claude\plugins\marketplaces\temp_[timestamp]'...
+error: invalid path 'cli-tool/components/commands/svelte/svelte:a11y.md'
+fatal: unable to checkout working tree
+warning: Clone succeeded, but checkout failed.
+You can inspect what was checked out with 'git status'
+and retry with 'git restore --source=HEAD :/'
+```
+
+## Problematic Files
+The following files contain colons in their names, making them incompatible with Windows:
+- `cli-tool/components/commands/svelte/svelte:a11y.md`
+- (There may be others with similar naming patterns)
+
+## Suggested Solution
+Rename files containing colons to use Windows-compatible characters. For example:
+- `svelte:a11y.md` → `svelte-a11y.md` or `svelte_a11y.md`
+- Apply similar renaming to any other files with colons
+
+## Impact
+This issue prevents all Windows users from accessing this marketplace through Claude Code, significantly limiting the tool's accessibility.
+
+## Workarounds
+Currently, Windows users must either:
+1. Use WSL (Windows Subsystem for Linux) if available
+2. Manually clone with sparse-checkout to exclude problematic files (complex and not user-friendly)
+3. Use a different operating system
+
+## Additional Context
+Colons are reserved characters in Windows (used for drive designations like `C:`), while they're valid in Unix-based filesystems (Linux, macOS). For cross-platform compatibility, it's recommended to avoid the following characters in filenames: `< > : "" / \ | ? *`
+
+Would you consider renaming these files to ensure Windows compatibility? This would greatly improve accessibility for Windows users of Claude Code.
+
+Thank you for maintaining this marketplace!",closed,296042,SixOThree,2025-10-10T02:55:56Z,2025-10-10T23:27:37Z,2025-10-10T23:27:37Z,4,False
+3478514208,1013480284,93,ADD Chrome Devtools MCP,"There is a new Official google chrome MCP, I tried to add it from the site but I couldn't, here is the link:
+
+https://github.com/ChromeDevTools/chrome-devtools-mcp",open,14691322,hfranco346,2025-10-02T18:33:27Z,2025-10-10T19:38:48Z,,1,False
+3428908308,1013480284,90,Full Install for agnets & commands,there is an option ? to install all the agents and commands at once ? ,open,74312567,tal-dagan-cloudi,2025-09-18T06:50:37Z,2025-09-18T06:50:37Z,,0,False
+3427499631,1013480284,89,Analytics Dashboard only showing demo data,"My analytics dashboard will only show the demo data as it is not finding my Claude chat logs.  
+
+For corporate security purposes I've used NVM to install Claude code here:
+
+/Users/kevin/.nvm/versions/node/v22.19.0/bin/claude
+
+Everything with Claude Code works fine in all tools with that location.
+
+On brief inspection it looks like the Analytics dashboard is hardcoded to look here:
+
+ENOENT: no such file or directory, stat '/Users/kevin/.claude/local/node_modules/.bin/.claude-9AZaQT4d'
+
+Unfortunately this means it always reverts to demo data and I've never been able to see any actual content.  I do see it connecting to sessions and seeing other activity in the log as I use Claude Code in various IDEs.
+
+Is there a way around this?
+
+",open,188489066,kvgros2,2025-09-17T19:14:34Z,2025-09-17T19:14:34Z,,0,False
+3349346344,1013480284,84,🎉 Your project has been featured in Awesome Claude Code!,"Hello! 👋
+
+I'm excited to let you know that **Claude Code Templates** has been featured in the [Awesome Claude Code](https://github.com/hesreallyhim/awesome-claude-code) list!
+
+## About Awesome Claude Code
+Awesome Claude Code is a curated collection of the best slash-commands, CLAUDE.md files, CLI tools, and other resources for enhancing Claude Code workflows. Your project has been recognized for its valuable contribution to the Claude Code community.
+
+## Your Listing
+Your project Claude Code Templates provides valuable resources for the Claude Code community.
+
+You can find your entry here: [View in Awesome Claude Code](https://github.com/hesreallyhim/awesome-claude-code)
+
+## Show Your Recognition! 🏆
+If you'd like to display a badge in your README to show that your project is featured, you can use one of these:
+
+### Option 1: Standard Badge
+```markdown
+[![Mentioned in Awesome Claude Code](https://awesome.re/mentioned-badge.svg)](https://github.com/hesreallyhim/awesome-claude-code)
+```
+[![Mentioned in Awesome Claude Code](https://awesome.re/mentioned-badge.svg)](https://github.com/hesreallyhim/awesome-claude-code)
+
+### Option 2: Flat Badge
+```markdown
+[![Mentioned in Awesome Claude Code](https://awesome.re/mentioned-badge-flat.svg)](https://github.com/hesreallyhim/awesome-claude-code)
+```
+[![Mentioned in Awesome Claude Code](https://awesome.re/mentioned-badge-flat.svg)](https://github.com/hesreallyhim/awesome-claude-code)
+
+## No Action Required
+This is just a friendly notification - no action is required on your part. Feel free to close this issue at any time.
+
+Thank you for contributing to the Claude Code ecosystem! 🙏
+
+---
+*This notification was sent because your project was added to the Awesome Claude Code list. This is a one-time notification.*",closed,172150522,hesreallyhim,2025-08-24T09:34:01Z,2025-08-24T16:44:00Z,2025-08-24T16:43:59Z,0,False
+3348838431,1013480284,83,Please add config file for options like memory_threshold,"I have started the performance analyzer, but I consistently get shut down almost immediately due to the memory threshold being exceeded. 
+
+`Error recorded: memory_threshold - Memory usage exceeded threshold: 1241MB`
+
+I found where this option is set in the code, but it seems like options like this might also be useful in a config file that the user could set. I have lots of available ram, so I would be glad to allocate more to see how this performance analyzer works.
+
+Please give a thought to including an options config file for users to make adjustments. If you already have this, I am sorry I missed it.
+
+Thanks!
+Rick",open,219891,rickross,2025-08-23T21:35:21Z,2025-08-24T16:44:37Z,,0,False
+3346061696,1013480284,82,Feature: Send messages to Claude session,"It would be great if we could send keystrokes back to the terminal running claude. This could allow interacting with claude to send new prompts or commands and possibly confirmations.
+
+It could enable complete control over remote claide sessions, but may be good to include some basic auth mechanics to further protect the interface.",open,6414031,itlackey,2025-08-22T16:51:14Z,2025-08-31T09:01:07Z,,2,False
+3342937475,1013480284,81,React Template,React Template no se instala con el comando npx claude-code-templates@latest --template=react-app --yes,open,62818610,edgargomero,2025-08-21T19:28:29Z,2025-08-21T19:28:29Z,,0,False
+3333371139,1013480284,79,Add a searchbar,"It will be useful to add a searchbar for each of the sections, specially on the Agents and Commands sections as there are multiple pages.",open,4356778,LanceFryar,2025-08-19T08:08:13Z,2025-08-19T08:08:13Z,,0,False
+3327459483,1013480284,76,Windows clone fails due to colons in Svelte command filenames,"## Issue Description
+The repository cannot be cloned on Windows systems due to files containing colons (`:`) in their names, which are invalid characters on Windows file systems.
+
+## Affected Files
+All files in `cli-tool/components/commands/svelte/` directory:
+- svelte:a11y.md
+- svelte:component.md
+- svelte:debug.md
+- svelte:migrate.md
+- svelte:optimize.md
+- svelte:scaffold.md
+- svelte:storybook-migrate.md
+- svelte:storybook-mock.md
+- svelte:storybook-setup.md
+- svelte:storybook-story.md
+- svelte:storybook-troubleshoot.md
+- svelte:storybook.md
+- svelte:test-coverage.md
+- svelte:test-fix.md
+- svelte:test-setup.md
+- svelte:test.md
+
+## Error Message
+```
+error: invalid path 'cli-tool/components/commands/svelte/svelte:a11y.md'
+fatal: make_cache_entry failed for path 'cli-tool/components/commands/svelte/svelte:a11y.md'
+```
+
+## Suggested Fix
+Rename files to use hyphens or underscores instead of colons (e.g., `svelte-a11y.md` or `svelte_a11y.md`) to ensure cross-platform compatibility.
+
+## Environment
+- OS: Windows
+- Git Version: Latest
+
+This prevents Windows users from contributing to or using this repository effectively.",closed,76662139,SamuraiBuddha,2025-08-16T17:08:00Z,2025-10-10T19:19:49Z,2025-10-10T19:19:49Z,3,False
+3327408072,1013480284,75,Failed to load agents page,"I installed the agents, restarted the application and still this error message appears:
+
+<img width=""734"" height=""536"" alt=""Image"" src=""https://github.com/user-attachments/assets/57d97312-078a-4b62-9aee-65bddae67a29"" />
+
+`throw new Error('AgentsPage component not available. Check if components/AgentsPage.js is loaded.');`",open,99354371,felipfr,2025-08-16T16:07:11Z,2025-10-13T13:37:49Z,,5,False
+3313243259,1013480284,74,Template Request: Add Motia Backend Template,This template should create very efficient backends with a multi-language code-first backend framework - [motia](https://github.com/motiadev/motia),open,48523873,rohitg00,2025-08-12T08:58:10Z,2025-08-12T08:58:10Z,,0,False
+3311479948,1013480284,73,Error: Unknown language template: react,npx claude-code-templates@latest --template=react --yes,open,54341514,natew100,2025-08-11T19:57:51Z,2025-08-11T19:57:51Z,,0,False
+3307177714,1013480284,71,cloudflare tunnel 1033 error,"env:
+Wondows WSL
+
+when i run npx ...  --chat --tunnel, the localhost works, and the terminal tell me tunnel created succeefully and gave me a link.
+
+but when I open that link, it shows error 1033.
+
+
+log:
+`
+[cloudflared stderr] 2025-08-10T04:43:52Z INF Thank you for trying Cloudflare Tunnel. Doing so, without a Cloudflare account, is a quick way to experiment and try it out. However, be aware that these account-less Tunnels have no uptime guarantee, are subject to the Cloudflare Online Services Terms of Use (https://www.cloudflare.com/website-terms/), and Cloudflare reserves the right to investigate your use of Tunnels for violations of such terms. If you intend to use Tunnels in production you should use a pre-created named tunnel by following: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps
+2025-08-10T04:43:52Z INF Requesting new quick Tunnel on trycloudflare.com...
+[cloudflared stderr] 2025-08-10T04:43:57Z INF +--------------------------------------------------------------------------------------------+
+2025-08-10T04:43:57Z INF | Your quick Tunnel has been created! Visit it at (it may take some time to be reachable): |
+2025-08-10T04:43:57Z INF | https://<quick-tunnel-url>.trycloudflare.com |
+2025-08-10T04:43:57Z INF +--------------------------------------------------------------------------------------------+
+☁️ Cloudflare Tunnel ready: https://<quick-tunnel-url>.trycloudflare.com
+🌐 Opening browser to https://<quick-tunnel-url>.trycloudflare.com
+[cloudflared stderr] 2025-08-10T04:43:57Z INF Version 2025.8.0 (Checksum c7d3a69da0f7b9b1bc1ddcb0597d3552bcd7c15f8bbaba463dc489b94b7544ee)
+2025-08-10T04:43:57Z INF GOOS: linux, GOVersion: go1.24.4, GoArch: amd64
+2025-08-10T04:43:57Z INF Settings: map[ha-connections:1 no-autoupdate:true p:http2 protocol:http2 url:http://localhost:9876]
+2025-08-10T04:43:57Z INF cloudflared will not automatically update if installed by a package manager.
+✅ Claude Code Chats Mobile is running!
+📱 Local access: http://localhost:9876/
+☁️ Remote access: https://<quick-tunnel-url>.trycloudflare.com
+🌐 Opening remote URL: https://<quick-tunnel-url>.trycloudflare.com
+Press Ctrl+C to stop
+[cloudflared stderr] 2025-08-10T04:44:07Z ERR Failed to fetch features, default to disable error=""lookup cfd-features.argotunnel.com on 10.255.255.254:53: read udp 10.255.255.254:41224->10.255.255.254:53: i/o timeout""
+[cloudflared stderr] 2025-08-10T04:44:07Z INF Generated Connector ID: a08a4010----e3e888fc1586
+[cloudflared stderr] 2025-08-10T04:44:17Z WRN Unable to lookup protocol percentage.
+2025-08-10T04:44:17Z INF Initial protocol http2
+[cloudflared stderr] 2025-08-10T04:44:17Z INF ICMP proxy will use 192.168.217.xxx as source for IPv4
+[cloudflared stderr] 2025-08-10T04:44:17Z INF ICMP proxy will use fe80::215:5dff:fe19:6af2 in zone eth0 as source for IPv6
+[cloudflared stderr] 2025-08-10T04:44:17Z WRN The user running cloudflared process has a GID (group ID) that is not within ping_group_range. You might need to add that user to a group within that range, or instead update the range to encompass a group the user is already in by modifying /proc/sys/net/ipv4/ping_group_range. Otherwise cloudflared will not be able to ping this network error=""Group ID 1000 is not between ping group 1 to 0""
+[cloudflared stderr] 2025-08-10T04:44:17Z WRN ICMP proxy feature is disabled error=""cannot create ICMPv4 proxy: Group ID 1000 is not between ping group 1 to 0 nor ICMPv6 proxy: socket: permission denied""
+[cloudflared stderr] 2025-08-10T04:44:17Z ERR Cannot determine default origin certificate path. No file cert.pem in [~/.cloudflared ~/.cloudflare-warp ~/cloudflare-warp /etc/cloudflared /usr/local/etc/cloudflared]. You need to specify the origin certificate path by specifying the origincert option in the configuration file, or set TUNNEL_ORIGIN_CERT environment variable originCertPath=
+[cloudflared stderr] 2025-08-10T04:44:17Z INF ICMP proxy will use 192.168.217.xxx as source for IPv4
+[cloudflared stderr] 2025-08-10T04:44:17Z INF ICMP proxy will use fe80::215:5dff:fe19:6af2 in zone eth0 as source for IPv6
+[cloudflared stderr] 2025-08-10T04:44:17Z INF Starting metrics server on 127.0.0.1:20241/metrics
+[cloudflared stderr] 2025-08-10T04:44:18Z INF Registered tunnel connection connIndex=0 connection=611a3fb0----34c2ca16ddaf event=0 ip=198.41.200.193 location=sjc05 protocol=http2
+`",open,45850482,24mlight,2025-08-10T05:02:15Z,2025-08-11T08:02:13Z,,0,False
+3303234251,1013480284,70,Health check shows Claude Code CLI not found,"I suspect this might be caused by the fact that I'm using a local installation instead of npm-based one. Just try `claude` command availablity instead of searching for executable in specific paths.
+
+<img width=""1499"" height=""936"" alt=""Image"" src=""https://github.com/user-attachments/assets/9997d9ac-143b-41e4-87df-5d95566a37f1"" />",open,412489,empz,2025-08-08T08:58:36Z,2025-08-08T08:58:36Z,,0,False
+3303210314,1013480284,69,Project setup prompts to include commands but none are shown,"<img width=""1533"" height=""733"" alt=""Image"" src=""https://github.com/user-attachments/assets/1f8ccc49-628b-400f-90ca-5c2c623e3459"" />",open,412489,empz,2025-08-08T08:51:48Z,2025-08-08T08:51:48Z,,0,False
+3291959425,1013480284,67,Unknown language template: fastapi-app,"I tried to use the provided Claude Code templates command that I copy from https://aitmpl.com, and it seems that the fastapi-app was not presented. I believe that this is a bug or am I doing anything wrong ?
+<img width=""548"" height=""400"" alt=""Image"" src=""https://github.com/user-attachments/assets/01379456-cdbc-470a-b024-bf1cb97a0bd9"" />",open,179825707,CommiAI,2025-08-05T07:37:26Z,2025-12-16T10:07:16Z,,4,False
+3290730470,1013480284,65,Description about the commands should be in frontmatter,"When it comes to custom slash commands, the entire content of the markdown file is added as a user message in the Anthropic API request. It's the same as pasting a prompt. 
+
+In many commands I see there is description, usage etc. about the command. These are sent in one message. Is this intentional?
+
+Otherwise Anthropic suggest to use frontmatter for those metadata about the command (reusable prompt). Link: https://docs.anthropic.com/en/docs/claude-code/slash-commands#frontmatter
+",open,765873,atacan,2025-08-04T20:41:49Z,2025-08-04T20:41:49Z,,0,False
+3289508579,1013480284,64,Can I logout my claude account?,"I change my claude pro to max.
+So I want logout and login to active max.",open,11674026,fablefang,2025-08-04T13:41:55Z,2025-08-04T13:41:55Z,,0,False
+3288864080,1013480284,63,Documentation return 404 Error,"When Clic at any documentation or guide link in the README I got 404 error. Docs are not available anymore or it is a link issue, etc? 
+
+<img width=""661"" height=""498"" alt=""Image"" src=""https://github.com/user-attachments/assets/912f4888-bdec-4101-a540-c40f0062e8f3"" />",closed,198698358,non-stop-dev,2025-08-04T10:24:10Z,2025-08-25T13:25:47Z,2025-08-25T13:25:47Z,2,False
+3285858604,1013480284,60,doesn't pick up project agents,"what does the fox say? will we ever know?
+
+why doesn't this pick up agents that exist under .claude/agents/ in the project directory wherein claude code is ran?",open,21639,sharabash,2025-08-02T11:35:52Z,2025-08-04T22:41:12Z,,3,False
